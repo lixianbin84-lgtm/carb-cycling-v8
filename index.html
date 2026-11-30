@@ -51,6 +51,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .full-sync-copy{min-width:0;font-size:10px;color:var(--tx2);line-height:1.45;}
 .full-sync-status{display:block;color:var(--tx3);}
 .full-sync-status.ok{color:var(--acc);}.full-sync-status.err{color:#cf3d2e;}
+#profile-save-status{font-size:12px;margin:0 0 10px;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;}
 .spc{background:var(--sur2);border-radius:12px;padding:8px 5px;text-align:center;}
 .spc .v{font-size:15px;font-weight:700;}
@@ -219,6 +220,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   padding:0;
 }
 .step:hover{border-color:var(--acc);color:var(--acc);}
+.step:disabled{opacity:.5;cursor:default;}
 .adj{
   min-width:42px;flex-shrink:0;
   font-size:10px;font-weight:600;color:var(--tx3);
@@ -379,6 +381,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
     <div class="ff"><label>日常活动（不含当天训练）</label><select id="i-activity" onchange="calcUser()"><option value="1.2">久坐少动 ×1.20</option><option value="1.375" selected>轻度活动 ×1.375</option><option value="1.55">中等活动 ×1.55</option><option value="1.725">高度活动 ×1.725</option></select></div>
   </div>
   <div class="profiles" id="profiles"></div>
+  <p id="profile-save-status" class="full-sync-status" role="status">资料修改后会自动保存在这个浏览器。</p>
   <div class="full-sync-box"><button class="full-sync-btn" type="button" onclick="syncCustomFoods(true)">☁️ 完整同步</button><div class="full-sync-copy">同步用户资料、周安排、餐单克数、餐单模板、食物库和训练记录<span class="full-sync-status" id="fullSyncStatus">原电脑先点一次，新电脑再用同一个同步码</span></div></div>
   <button class="btn-calc" onclick="calcUser()">计算每日目标</button>
   <div class="stats" id="statsRow" style="display:none">
@@ -393,17 +396,17 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 <div class="sec-head"><div class="sec" id="planSecTitle">一周碳水安排</div><button class="today-jump" onclick="selectDay(todayIndex())">查看今天</button></div>
 <div class="srow">
   <span id="startDayLabel">开始日</span>
-  <select class="ssel" id="startDay" onchange="applyTrainingPlan()">
+  <select class="ssel" id="startDay" onchange="applyTrainingPlan(false)">
     <option value="0">周一</option><option value="1">周二</option><option value="2">周三</option>
     <option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option>
   </select>
   <span id="startModeLabel">开始状态</span>
-  <select class="ssel" id="startMode" onchange="applyTrainingPlan()">
+  <select class="ssel" id="startMode" onchange="applyTrainingPlan(false)">
     <option value="train">训练日</option>
     <option value="rest">休息日</option>
   </select>
   <span>计划</span>
-  <select class="ssel" id="trainingPlan" onchange="applyTrainingPlan()">
+  <select class="ssel" id="trainingPlan" onchange="applyTrainingPlan(false)">
     <option value="flex">灵活安排（每天确认）</option>
     <option value="3">一周3练</option>
     <option value="6">一周6练</option>
@@ -636,10 +639,6 @@ function applyMergedFoodLibrary(remote={}){
 }
 async function syncCustomFoods(interactive=false){
   if(foodSyncBusy)return;
-  if(interactive&&syncInitializationReady){
-    clearTimeout(window._currentPlanTimer);saveCurrentPlanNow(true);
-    if(localStorage.getItem(PROFILE_KEY)!==null){const rows=loadProfiles();rows[activeProfile]=currentProfile();saveProfiles(rows);}
-  }
   const token=getFoodSyncToken(interactive);
   if(!token){if(interactive){setFoodSyncStatus('没有输入同步码，本机食物仍已保存。','err');setFullSyncStatus('没有输入同步码，本机数据没有丢失','err');}return;}
   foodSyncBusy=true;setFoodSyncStatus('正在同步到服务器…');setFullSyncStatus('正在合并本机与服务器数据…');
@@ -700,6 +699,11 @@ const TRAINING_PLANS={
   }
 };
 const PROFILE_KEY='benlee_carb_profiles_v8';
+const ACTIVE_PROFILE_KEY='benlee_carb_active_profile_v8';
+const PROFILE_FORM_FIELDS={
+  'i-name':'name','i-gender':'gender','i-goal':'goal','i-deficit':'deficit','i-formula':'formula','i-activity':'activity',
+  'i-age':'age','i-h':'h','i-w':'w',startDay:'startDay',startMode:'startMode',trainingPlan:'trainingPlan'
+};
 const MEAL_TPL_KEY='benlee_carb_meal_templates_v8';
 const FLEX_PLAN_KEY='benlee_carb_flexible_week_v1';
 const FULL_SYNC_COMPONENTS={profiles:PROFILE_KEY,flexPlan:FLEX_PLAN_KEY,mealTemplates:MEAL_TPL_KEY,currentPlans:CURRENT_PLAN_KEY};
@@ -709,10 +713,10 @@ function loadFullSyncMeta(){
   try{const value=JSON.parse(localStorage.getItem(FULL_SYNC_META_KEY)||'{}');return value&&typeof value==='object'?value:{};}catch(e){return{};}
 }
 function saveFullSyncMeta(meta){try{localStorage.setItem(FULL_SYNC_META_KEY,JSON.stringify(meta));}catch(e){}}
-function markSyncComponent(name,queue=true){
-  if(!syncInitializationReady||!FULL_SYNC_COMPONENTS[name])return;
+function markSyncComponent(name,queue=true,userEdit=false){
+  if((!syncInitializationReady&&!userEdit)||!FULL_SYNC_COMPONENTS[name])return;
   const meta=loadFullSyncMeta();meta[name]=new Date().toISOString();saveFullSyncMeta(meta);
-  if(queue)queueFoodSync();
+  if(queue&&syncInitializationReady)queueFoodSync();
 }
 function setFullSyncStatus(message,tone=''){
   fullSyncTone=tone;const el=document.getElementById('fullSyncStatus');
@@ -725,12 +729,11 @@ function cleanCurrentMeals(){
 function saveCurrentPlanNow(mark=true){
   if(!planPersistenceReady&&mark)return;
   const store=readStoredJson(CURRENT_PLAN_KEY)||{};
-  store[`p${activeProfile}`]={meals:cleanCurrentMeals(),pantryFoods:pantryFoods.map(list=>[...new Set((list||[]).filter(name=>DB[name]))]),selDay,weekKey:currentWeekKey(),savedAt:new Date().toISOString()};
-  try{localStorage.setItem(CURRENT_PLAN_KEY,JSON.stringify(store));if(mark)markSyncComponent('currentPlans');}catch(e){}
-}
-function scheduleCurrentPlanSave(){
-  if(!planPersistenceReady)return;
-  clearTimeout(window._currentPlanTimer);window._currentPlanTimer=setTimeout(()=>saveCurrentPlanNow(true),350);
+  const key=`p${activeProfile}`,previous=store[key];
+  const next={meals:cleanCurrentMeals(),pantryFoods:pantryFoods.map(list=>[...new Set((list||[]).filter(name=>DB[name]))]),selDay,weekKey:currentWeekKey()};
+  if(previous&&Object.keys(next).every(field=>JSON.stringify(next[field])===JSON.stringify(previous[field])))return;
+  store[key]={...next,savedAt:new Date().toISOString()};
+  try{localStorage.setItem(CURRENT_PLAN_KEY,JSON.stringify(store));if(mark)markSyncComponent('currentPlans',true,true);}catch(e){}
 }
 function restoreCurrentPlanForActiveProfile(){
   const row=(readStoredJson(CURRENT_PLAN_KEY)||{})[`p${activeProfile}`];
@@ -744,8 +747,9 @@ function restoreCurrentPlanForActiveProfile(){
 }
 function ensureLocalStateForFirstUpload(){
   const now=new Date().toISOString(),meta=loadFullSyncMeta();
-  const profiles=loadProfiles();profiles[activeProfile]=currentProfile();
-  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles));}catch(e){}
+  if(readStoredJson(PROFILE_KEY)===null){
+    try{localStorage.setItem(PROFILE_KEY,JSON.stringify(loadProfiles()));}catch(e){}
+  }
   saveCurrentPlanNow(false);
   Object.entries(FULL_SYNC_COMPONENTS).forEach(([name,key])=>{if(localStorage.getItem(key)!==null&&!meta[name])meta[name]=now;});
   saveFullSyncMeta(meta);
@@ -906,7 +910,34 @@ function loadProfiles(){
 }
 
 function saveProfiles(list){
-  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(list));markSyncComponent('profiles');}catch(e){}
+  try{
+    const json=JSON.stringify(list);
+    if(localStorage.getItem(PROFILE_KEY)===json)return true;
+    localStorage.setItem(PROFILE_KEY,json);markSyncComponent('profiles',true,true);
+    return true;
+  }catch(e){return false;}
+}
+
+function showProfileSaveStatus(saved){
+  const el=document.getElementById('profile-save-status');
+  el.textContent=saved?'资料已保存到这个浏览器。':'资料未能保存。请用 Safari 等浏览器打开原网址，并确认网站可以保存数据。';
+  el.className=`full-sync-status ${saved?'ok':'err'}`;
+}
+
+function saveEditedProfileField(e){
+  const input=e.currentTarget,field=PROFILE_FORM_FIELDS[input.id];
+  if(input.type==='number'&&(!input.value||!input.validity.valid))return;
+  const list=loadProfiles(),values=currentProfile(),previous=list[activeProfile];
+  if(previous?.[field]===values[field])return;
+  list[activeProfile]={...(previous||values),[field]:values[field]};
+  const saved=saveProfiles(list);
+  showProfileSaveStatus(saved);
+  if(saved&&field==='name')renderProfiles();
+}
+
+function rememberActiveProfile(i){
+  activeProfile=i;
+  try{localStorage.setItem(ACTIVE_PROFILE_KEY,String(i));}catch(e){}
 }
 
 function currentProfile(){
@@ -961,25 +992,25 @@ function renderProfiles(){
 }
 
 function saveProfile(i){
-  saveCurrentPlanNow(true);
+  if(!validBodyInputs()){alert('请先完整填写有效的年龄、身高和体重');return;}
   const list=loadProfiles();
   list[i]=currentProfile();
-  activeProfile=i;
-  saveProfiles(list);
-  renderProfiles();
-  calcUser();
+  const saved=saveProfiles(list);
+  showProfileSaveStatus(saved);
+  if(saved)useProfile(i);
 }
 
 function useProfile(i){
-  saveCurrentPlanNow(true);
   const list=loadProfiles();
   if(!list[i]){saveProfile(i);return;}
-  activeProfile=i;
+  const switched=i!==activeProfile;
+  clearTimeout(recalculateTimer);
+  rememberActiveProfile(i);
   fillProfile(list[i]);
   renderProfiles();
-  calcUser();
-  restoreCurrentPlanForActiveProfile();
-  renderWeek();renderDetail();
+  updateAppTitle();
+  const restored=switched&&restoreCurrentPlanForActiveProfile();
+  if(validBodyInputs())applyTrainingPlan(switched&&!restored,switched&&!restored);
 }
 
 let recalculateTimer=null;
@@ -987,7 +1018,7 @@ let recalculateTimer=null;
 function updateAppTitle(){
   const name=document.getElementById('i-name').value.trim()||'User';
   const formula=currentFormulaMode();
-  document.getElementById('appttl').innerHTML=`${name}的 <em>${formula==='ding'?'叮叮减脂餐单':'碳循环餐单'}</em><span class="ver">V8</span>`;
+  document.getElementById('appttl').innerHTML=`${escapeHtml(name)}的 <em>${formula==='ding'?'叮叮减脂餐单':'碳循环餐单'}</em><span class="ver">V8</span>`;
 }
 
 function validBodyInputs(){
@@ -1006,7 +1037,7 @@ function scheduleRecalculate(){
 function calcUser(){
   updateAppTitle();
   if(!validBodyInputs())return;
-  applyTrainingPlan();
+  applyTrainingPlan(false,false);
 }
 
 function currentFormulaMode(){
@@ -1177,8 +1208,6 @@ function setFlexToday(status){
   loaded.state.status[today]=status;loaded.state.locked[today]=false;
   saveFlexProfileState(loaded.store,loaded.state,loaded.key);
   applyTrainingPlan(false);
-  for(let i=today;i<7;i++)meals[i]=autoMeals(wT[i],targetForDay(i));
-  selDay=today;renderWeek();renderDetail();
 }
 
 function updateExcelTargets(){
@@ -1224,7 +1253,7 @@ function updateTargets(){
   else updateExcelTargets();
 }
 
-function applyTrainingPlan(resetMeals=true){
+function applyTrainingPlan(resetMeals=true,selectPlanDay=true){
   document.getElementById('i-deficit').disabled=document.getElementById('i-goal').value!=='cut';
   const start=+document.getElementById('startDay').value;
   const startMode=document.getElementById('startMode').value;
@@ -1235,7 +1264,7 @@ function applyTrainingPlan(resetMeals=true){
   document.getElementById('startModeLabel').style.display=flex?'none':'';
   document.getElementById('startMode').style.display=flex?'none':'';
   if(flex){
-    selDay=todayIndex();
+    if(selectPlanDay)selDay=todayIndex();
     document.getElementById('planSecTitle').textContent='一周灵活热量安排';
     document.getElementById('planHint').textContent='每天只确认今天训练或休息；基础热量由个人公式计算，过去日锁定，只重算今天和未来。';
     updateFlexTargets();
@@ -1246,7 +1275,7 @@ function applyTrainingPlan(resetMeals=true){
   dayTargets=Array(7).fill(null);flexState=null;renderFlexCheckin();
   const plan=TRAINING_PLANS[planKey]||TRAINING_PLANS['3'];
   const pattern=startMode==='train'?plan.trainFirst:plan.restFirst;
-  selDay=start;
+  if(selectPlanDay)selDay=start;
   const trainRel=pattern.train;
   const highRel=pattern.high||trainRel;
   const isDing=currentFormulaMode()==='ding';
@@ -1286,7 +1315,7 @@ function renderWeek(){
 }
 function todayIndex(){return(new Date().getDay()+6)%7;}
 function activeTypeOrder(){return currentFormulaMode()==='ding'?DING_TORD:TORD;}
-function cycleType(i){if(isFlexPlan())return;const ord=activeTypeOrder();wT[i]=ord[(ord.indexOf(wT[i])+1+ord.length)%ord.length];updateTargets();meals=buildMeals();renderWeek();if(i===selDay)renderDetail();}
+function cycleType(i){if(isFlexPlan())return;const ord=activeTypeOrder();wT[i]=ord[(ord.indexOf(wT[i])+1+ord.length)%ord.length];updateTargets();renderWeek();renderDetail();}
 function selectDay(i){selDay=i;renderWeek();document.getElementById('det').style.display='';renderDetail();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'});}
 
 function planPattern(){
@@ -1434,7 +1463,7 @@ function syncDailyLogCard(di){
   clearTimeout(window._dailyLogSaveTimer);saveDailyLogFromForm(di,false);syncCustomFoods(true);
 }
 
-function renderDetail(){
+function renderDetail(savePlan=false){
   const di=selDay;const t=targetForDay(di);const dm=dayM(di);
   document.getElementById('d-ttl').innerHTML=`<span>${DAYS[di]} · ${TM[wT[di]].lbl}日</span><span class="meal-actions"><button class="btn-auto" onclick="autoDistributeDay(${di})">⚖ 分配</button><button class="btn-auto" onclick="saveMealTemplate(${di})">💾 保存</button><button class="btn-auto" onclick="applyMealTemplate(${di})">📋 套用</button></span>`;
   const isDing=currentFormulaMode()==='ding';
@@ -1470,7 +1499,7 @@ function renderDetail(){
     ab.onclick=()=>openModal(di,mi);ar.appendChild(ab);blk.appendChild(ar);
     ml.appendChild(blk);
   });
-  scheduleCurrentPlanSave();
+  if(savePlan)saveCurrentPlanNow();
 }
 
 function cloneMeals(dayMeals){
@@ -1553,7 +1582,7 @@ function useMealTemplate(type,idx,di){
   if(!item)return;
   meals[di]=cloneMeals(item.meals);
   closeModal();
-  renderDetail();
+  renderDetail(true);
 }
 
 function round5(n){return Math.max(0,Math.round(n/5)*5);}
@@ -1723,7 +1752,7 @@ function savePantryPicker(di){
   pantryFoods[di]=Array.from(window._pantryDraft||[]).filter(isAvailableFood);
   window._pantryDraft=null;
   closeModal();
-  renderDetail();
+  renderDetail(true);
 }
 
 function limitDayType(){
@@ -1844,7 +1873,7 @@ function servingMinFoodAmount(name,mi){
 }
 
 function clampFoodRow(it,mi){
-  const d=DB[it.n];if(!d)return;
+  const d=DB[it.n];if(!d||it.lk)return;
   const val=+it.g||0;
   if(it.manual){
     it.g=roundFoodAmount(d,Math.max(0,val));
@@ -1868,7 +1897,7 @@ function starterFoodAmount(name,mi){
 }
 
 function keepFoodPositive(it,mi){
-  if(!it.keep||(+it.g||0)>0)return;
+  if(it.lk||!it.keep||(+it.g||0)>0)return;
   it.g=starterFoodAmount(it.n,mi);
   clampFoodRow(it,mi);
 }
@@ -2175,6 +2204,7 @@ function distributionBounds(u,target){
 }
 
 function clampDistributionRow(u,target){
+  if(u.it.lk)return;
   const b=distributionBounds(u,target);
   let val=Math.max(0,+u.it.g||0);
   if(val>0)val=Math.min(Math.max(val,b.positiveMin),b.max);
@@ -2194,7 +2224,7 @@ function distributionCandidates(u,target){
 }
 
 function tuneDistribution(di,items,target){
-  const pool=items.filter(u=>u.d.cat!=='veg'&&u.d.k>0);
+  const pool=items.filter(u=>!u.it.lk&&u.d.cat!=='veg'&&u.d.k>0);
   if(!pool.length)return;
   const candidates=pool.map(u=>distributionCandidates(u,target));
   const score=()=>distributionGapScore(di,target)+distributeScore(di,target)*.2;
@@ -2335,14 +2365,14 @@ function autoDistributeDay(di){
   const beforeScore=distributionGapScore(di,dayTarget);
 
   if(currentFormulaMode()!=='ding'&&distributionIsBalanced(di,dayTarget)){
-    renderDetail();
+    renderDetail(true);
     return;
   }
 
   if(currentFormulaMode()==='ding'){
     autoDistributeCaloriesOnly(di,unlocked,dayTarget,mealRatio);
     pruneZeroFoods(di);
-    renderDetail();
+    renderDetail(true);
     return;
   }
 
@@ -2424,8 +2454,7 @@ function autoDistributeDay(di){
     });
   }
   pruneZeroFoods(di);
-
-  renderDetail();
+  renderDetail(true);
 }
 
 function makeFoodRow(di,mi,fi,it){
@@ -2437,12 +2466,14 @@ function makeFoodRow(di,mi,fi,it){
   const gin=document.createElement('input');
   gin.className='gram'+(it.lk?' lk':'');
   gin.type='text';gin.inputMode='numeric';gin.maxLength=4;gin.value=it.g;
+  gin.readOnly=!!it.lk;
   gin.onclick=e=>e.stopPropagation();
   gin.onchange=()=>onGramChange(di,mi,fi,parseInt(gin.value)||0);
   const minus=document.createElement('button');minus.className='step';minus.type='button';minus.textContent='−';minus.title='减少 5';
   minus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,-5);};
   const plus=document.createElement('button');plus.className='step';plus.type='button';plus.textContent='+';plus.title='增加 5';
   plus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,5);};
+  if(it.lk){minus.disabled=true;plus.disabled=true;gin.title='解锁后可修改克重';}
   const unit=document.createElement('span');unit.className='gunit';unit.textContent=d.u||'g';
   const adj=document.createElement('span');
   const sug=suggestAdjust(di,it);
@@ -2451,7 +2482,7 @@ function makeFoodRow(di,mi,fi,it){
   adj.title=sug.title||'';
   const rawTag=document.createElement('span');rawTag.className='raw-tag';rawTag.textContent=d.raw||'';rawTag.style.display=d.raw?'':'none';
   const lb=document.createElement('button');lb.className='ib'+(it.lk?' ilk':'');lb.textContent=it.lk?'🔒':'🔓';lb.title=it.lk?'解锁':'锁定克重';
-  lb.onclick=e=>{e.stopPropagation();meals[di][mi][fi].lk=it.lk?0:1;renderDetail();};
+  lb.onclick=e=>{e.stopPropagation();meals[di][mi][fi].lk=it.lk?0:1;renderDetail(true);};
   const db=document.createElement('button');db.className='ib idl';db.textContent='✕';db.title='删除';
   db.onclick=e=>{e.stopPropagation();deleteFood(di,mi,fi);};
   row.append(dot,nm,minus,gin,plus,unit,adj,rawTag,lb,db);
@@ -2519,7 +2550,7 @@ function openPicker(e,di,mi,fi){
     const pd=document.createElement('div');pd.className='p-dot';pd.style.background=DOTCOL[d.cat]||'#aaa';
     const rt=document.createElement('span');rt.className='p-raw';rt.textContent=d.raw?`(${d.raw})`:'';
     item.append(pd,document.createTextNode(name),rt);
-    item.onclick=()=>{meals[di][mi][fi].n=name;closePicker();renderDetail();};
+    item.onclick=()=>{meals[di][mi][fi].n=name;closePicker();renderDetail(true);};
     pk.appendChild(item);
   });
   if(!FN.length){const empty=document.createElement('div');empty.className='p-item';empty.textContent='没有可选的食物，请到食物库添加或恢复。';pk.appendChild(empty);}
@@ -2533,19 +2564,20 @@ document.addEventListener('click',closePicker);
 
 function onGramChange(di,mi,fi,newG){
   const changed=meals[di][mi][fi];
+  if(changed.lk)return;
   const fd=DB[changed.n];
   const old=+changed.g||0;
   changed.g=Math.max(0,roundFoodAmount(fd,newG));
   changed.manual=1;
   const delta=changed.g-old;
-  if(Math.abs(delta)<1){renderDetail();return;}
+  if(Math.abs(delta)<1){renderDetail(true);return;}
 
   const adjustables=[];
   meals[di].forEach((mitems,mj)=>mitems.forEach((it,fj)=>{
-    const dd=DB[it.n];if(!dd)return;
+    const dd=DB[it.n];if(!dd||it.lk)return;
     if(mj===mi&&fj===fi)return;
     clampFoodRow(it,mj);
-    if(it.lk||dd.cat==='veg'||dd.k<=0)return;
+    if(dd.cat==='veg'||dd.k<=0)return;
     adjustables.push({it,d:dd,mi:mj,fi:fj});
   }));
 
@@ -2553,14 +2585,14 @@ function onGramChange(di,mi,fi,newG){
     tuneDistribution(di,adjustables,targetForDay(di));
     adjustables.forEach(u=>keepFoodPositive(u.it,u.mi));
   }
-  renderDetail();
+  renderDetail(true);
 }
 
 function deleteFood(di,mi,fi){
   const rm=meals[di][mi].splice(fi,1)[0];const d=DB[rm.n];
   const removed=itemMacro(rm);
   const lk=Math.round(removed.k),lc=Math.round(removed.c),lf=Math.round(removed.f),lp=Math.round(removed.p);
-  renderDetail();
+  renderDetail(true);
   const blocks=document.getElementById('meals').children;
   if(blocks[mi]){
     const old=blocks[mi].querySelector('.gap-notice');if(old)old.remove();
@@ -2828,7 +2860,7 @@ function useKnownFoodAt(i){
   const name=(window._knownFoodResults||[])[i];if(!name)return;
   const ctx=foodHubContext;
   if(ctx?.kind==='meal'){const{di,mi}=ctx;closeModal();openModal(di,mi,name);return;}
-  if(ctx?.kind==='pantry'){pantryFoods[ctx.di]=[...new Set([...(pantryFoods[ctx.di]||[]),name])];closeModal();renderDetail();return;}
+  if(ctx?.kind==='pantry'){pantryFoods[ctx.di]=[...new Set([...(pantryFoods[ctx.di]||[]),name])];closeModal();renderDetail(true);return;}
   const {status}=smartFoodElements();if(status)status.textContent=`“${name}”已经在食物库中，不需要重复保存。`;
 }
 
@@ -3044,11 +3076,11 @@ function finishFoodSave(name,oldName=''){
     Object.values(templates).forEach(pack=>Object.values(pack||{}).forEach(list=>(list||[]).forEach(tpl=>(tpl.meals||[]).forEach(meal=>(meal||[]).forEach(it=>{if(it.n===oldName)it.n=name;})))));
     saveMealTemplates(templates);
   }
-  if(oldName){renderFoodLibraryHome(`“${name}”已更新。`);renderDetail();return;}
+  if(oldName){renderFoodLibraryHome(`“${name}”已更新。`);renderDetail(name!==oldName);return;}
   const ctx=foodHubContext;
   if(ctx?.kind==='pantry'){
     pantryFoods[ctx.di]=[...new Set([...(pantryFoods[ctx.di]||[]),name])];
-    closeModal();renderDetail();return;
+    closeModal();renderDetail(true);return;
   }
   if(ctx?.kind==='meal'){
     const {di,mi}=ctx;closeModal();openModal(di,mi,name);return;
@@ -3139,7 +3171,7 @@ function removeLibraryFood(name){
   }
   delete DB[name];refreshFoodNames();
   pantryFoods=pantryFoods.map(list=>list.filter(n=>n!==name));
-  renderCustomFoodLibrary();renderDetail();queueFoodSync();
+  renderCustomFoodLibrary();renderDetail(true);queueFoodSync();
   return true;
 }
 
@@ -3179,18 +3211,26 @@ function closeModal(){document.getElementById('ov').classList.remove('open');doc
 function confirmAdd(){
   const name=document.getElementById('m-food').value;const g=+document.getElementById('m-gram').value||0;
   if(!isAvailableFood(name)||g<=0){alert('请选择食物并填写克重');return;}
-  meals[_mc.di][_mc.mi].push({n:name,g,lk:0});closeModal();renderDetail();
+  meals[_mc.di][_mc.mi].push({n:name,g,lk:0});closeModal();renderDetail(true);
 }
 document.getElementById('ov').onclick=e=>{if(e.target===document.getElementById('ov'))closeModal();};
 
 const profiles=loadProfiles();
-fillProfile(profiles[0]||defaultProfiles()[0]);
+const rememberedProfile=readStoredJson(ACTIVE_PROFILE_KEY);
+activeProfile=Number.isInteger(rememberedProfile)&&profiles[rememberedProfile]?rememberedProfile:0;
+fillProfile(profiles[activeProfile]||defaultProfiles()[0]);
+updateAppTitle();
 renderProfiles();
-applyTrainingPlan();
 const restoredCurrentPlan=restoreCurrentPlanForActiveProfile();
-selectDay(restoredCurrentPlan?selDay:(isFlexPlan()?todayIndex():(+document.getElementById('startDay').value||0)));
-setTimeout(async()=>{await syncCustomFoods(false);syncInitializationReady=true;planPersistenceReady=true;},500);
-window.addEventListener('beforeunload',()=>{if(planPersistenceReady)saveCurrentPlanNow(true);});
+document.getElementById('det').style.display='';
+applyTrainingPlan(!restoredCurrentPlan,!restoredCurrentPlan);
+Object.keys(PROFILE_FORM_FIELDS).forEach(id=>{
+  const input=document.getElementById(id);
+  input.addEventListener('change',saveEditedProfileField);
+  if(input.tagName!=='SELECT')input.addEventListener('input',saveEditedProfileField);
+});
+planPersistenceReady=true;
+setTimeout(async()=>{await syncCustomFoods(false);syncInitializationReady=true;},500);
 
 function syncStickyOffset(){
   const header=document.querySelector('.hd');
