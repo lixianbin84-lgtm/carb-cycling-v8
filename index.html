@@ -38,20 +38,19 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .ff label{font-size:11px;color:var(--tx2);}
 .ff input,.ff select{height:38px;padding:7px 9px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--sur);color:var(--tx);outline:none;width:100%;}
 .ff input:focus,.ff select:focus{border-color:var(--acc);}
-.btn-calc{width:100%;height:42px;padding:8px;background:var(--acc);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(26,158,110,.20);}
+.btn-save-settings{width:100%;min-height:44px;padding:8px;background:var(--acc);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(26,158,110,.20);}
 .profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;}
-.prof{display:grid;grid-template-columns:1fr 34px;gap:4px;min-width:0;}
-.prof-use,.prof-save{height:32px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);font-size:12px;cursor:pointer;min-width:0;}
-.prof-use{padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prof-use{height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);font-size:12px;cursor:pointer;min-width:0;padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .prof-use.on{border-color:var(--acc);background:var(--hi-bg);color:var(--acc);font-weight:700;}
-.prof-save{font-weight:700;color:var(--acc);}
-.prof-use:hover,.prof-save:hover{border-color:var(--acc);}
+.prof-use:hover{border-color:var(--acc);}
+.profile-actions{margin:12px 0;}
 .full-sync-box{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin:0 0 10px;padding:9px;border:1px solid #dcebe4;border-radius:12px;background:#f7faf8;}
 .full-sync-btn{height:34px;padding:0 12px;border:none;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
 .full-sync-copy{min-width:0;font-size:10px;color:var(--tx2);line-height:1.45;}
 .full-sync-status{display:block;color:var(--tx3);}
 .full-sync-status.ok{color:var(--acc);}.full-sync-status.err{color:#cf3d2e;}
-#profile-save-status{font-size:12px;margin:0 0 10px;}
+#profile-save-status{font-size:12px;margin:0 0 8px;}
+#profile-save-status.draft{color:#916408;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;}
 .spc{background:var(--sur2);border-radius:12px;padding:8px 5px;text-align:center;}
 .spc .v{font-size:15px;font-weight:700;}
@@ -327,7 +326,6 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .hd{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px;}
   .sg{grid-template-columns:repeat(2,1fr);}
   .stats{grid-template-columns:repeat(4,1fr);}
-  .profiles{grid-template-columns:1fr;}
   .week{gap:5px;}
   .dc{min-height:72px;padding-top:7px;}
   .srow{grid-template-columns:auto 1fr;gap:7px 8px;}
@@ -369,21 +367,22 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 
 <div class="setup" id="setupPanel">
   <div class="slbl">用户信息</div>
+  <div class="profiles" id="profiles" role="group" aria-label="选择人物"></div>
   <div class="sg">
-    <div class="ff"><label>姓名</label><input id="i-name" placeholder="BENLEE" oninput="updateAppTitle()"/></div>
-    <div class="ff"><label>性别</label><select id="i-gender" onchange="calcUser()"><option value="female">女</option><option value="male">男</option></select></div>
-    <div class="ff"><label>目标</label><select id="i-goal" onchange="calcUser()"><option value="cut">减脂</option><option value="maintain">维持</option><option value="gain">增肌</option></select></div>
-    <div class="ff"><label>减脂热量缺口</label><select id="i-deficit" onchange="calcUser()"><option value=".10">温和 10%</option><option value=".15" selected>标准 15%</option><option value=".20">较快 20%</option></select></div>
-    <div class="ff"><label>安排方式</label><select id="i-formula" onchange="calcUser()"><option value="cycle">科学碳循环</option><option value="ding">运动/休息日</option></select></div>
-    <div class="ff"><label>年龄</label><input id="i-age" type="number" min="18" max="100" placeholder="42" oninput="scheduleRecalculate()"/></div>
-    <div class="ff"><label>身高 cm</label><input id="i-h" type="number" min="120" max="230" placeholder="164" oninput="scheduleRecalculate()"/></div>
-    <div class="ff"><label>体重 kg</label><input id="i-w" type="number" min="30" max="300" step="0.1" placeholder="48" oninput="scheduleRecalculate()"/></div>
-    <div class="ff"><label>日常活动（不含当天训练）</label><select id="i-activity" onchange="calcUser()"><option value="1.2">久坐少动 ×1.20</option><option value="1.375" selected>轻度活动 ×1.375</option><option value="1.55">中等活动 ×1.55</option><option value="1.725">高度活动 ×1.725</option></select></div>
+    <div class="ff"><label for="i-name">姓名</label><input id="i-name" placeholder="例如：小林"/></div>
+    <div class="ff"><label for="i-gender">性别</label><select id="i-gender"><option value="female">女</option><option value="male">男</option></select></div>
+    <div class="ff"><label for="i-goal">目标</label><select id="i-goal"><option value="cut">减脂</option><option value="maintain">维持</option><option value="gain">增肌</option></select></div>
+    <div class="ff"><label for="i-deficit">减脂热量缺口</label><select id="i-deficit"><option value=".10">温和 10%</option><option value=".15" selected>标准 15%</option><option value=".20">较快 20%</option></select></div>
+    <div class="ff"><label for="i-formula">安排方式</label><select id="i-formula"><option value="cycle">科学碳循环</option><option value="ding">运动/休息日</option></select></div>
+    <div class="ff"><label for="i-age">年龄</label><input id="i-age" type="number" min="18" max="100" step="any" inputmode="decimal" required placeholder="42"/></div>
+    <div class="ff"><label for="i-h">身高 cm</label><input id="i-h" type="number" min="120" max="230" step="any" inputmode="decimal" required placeholder="164"/></div>
+    <div class="ff"><label for="i-w">体重 kg</label><input id="i-w" type="number" min="30" max="300" step="any" inputmode="decimal" required placeholder="48"/></div>
+    <div class="ff"><label for="i-activity">日常活动（不含当天训练）</label><select id="i-activity"><option value="1.2">久坐少动 ×1.20</option><option value="1.375" selected>轻度活动 ×1.375</option><option value="1.55">中等活动 ×1.55</option><option value="1.725">高度活动 ×1.725</option></select></div>
   </div>
-  <div class="profiles" id="profiles"></div>
-  <p id="profile-save-status" class="full-sync-status" role="status">资料修改后会自动保存在这个浏览器。</p>
-  <div class="full-sync-box"><button class="full-sync-btn" type="button" onclick="syncCustomFoods(true)">☁️ 完整同步</button><div class="full-sync-copy">同步用户资料、周安排、餐单克数、餐单模板、食物库和训练记录<span class="full-sync-status" id="fullSyncStatus">原电脑先点一次，新电脑再用同一个同步码</span></div></div>
-  <button class="btn-calc" onclick="calcUser()">计算每日目标</button>
+  <div class="profile-actions">
+    <p id="profile-save-status" class="full-sync-status" role="status">可以先试算，点「保存设置」后下次打开自动使用。</p>
+    <button class="btn-save-settings" id="saveProfileSettings" type="button" onclick="saveProfileSettings()">保存设置</button>
+  </div>
   <div class="stats" id="statsRow" style="display:none">
     <div class="spc"><div class="v" id="s-bmr">—</div><div class="l">周碳水 g</div></div>
     <div class="spc"><div class="v" id="s-tdee">—</div><div class="l">周脂肪 g</div></div>
@@ -391,22 +390,23 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
     <div class="spc"><div class="v" id="s-lk">—</div><div class="l">低碳 kcal</div></div>
   </div>
   <div class="science-note" id="scienceNote">采用 Mifflin–St Jeor 基础代谢；减脂缺口可选 10% / 15% / 20%，蛋白质、脂肪先确定，碳水使用剩余热量，再按训练日分配。</div>
+  <div class="full-sync-box" style="margin-top:10px"><button class="full-sync-btn" type="button" onclick="syncCustomFoods(true)">☁️ 完整同步</button><div class="full-sync-copy">换设备时同步已保存的资料、餐单和训练记录<span class="full-sync-status" id="fullSyncStatus">原电脑先点一次，新电脑再用同一个同步码</span></div></div>
 </div>
 
 <div class="sec-head"><div class="sec" id="planSecTitle">一周碳水安排</div><button class="today-jump" onclick="selectDay(todayIndex())">查看今天</button></div>
 <div class="srow">
   <span id="startDayLabel">开始日</span>
-  <select class="ssel" id="startDay" onchange="applyTrainingPlan(false)">
+  <select class="ssel" id="startDay">
     <option value="0">周一</option><option value="1">周二</option><option value="2">周三</option>
     <option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option>
   </select>
   <span id="startModeLabel">开始状态</span>
-  <select class="ssel" id="startMode" onchange="applyTrainingPlan(false)">
+  <select class="ssel" id="startMode">
     <option value="train">训练日</option>
     <option value="rest">休息日</option>
   </select>
   <span>计划</span>
-  <select class="ssel" id="trainingPlan" onchange="applyTrainingPlan(false)">
+  <select class="ssel" id="trainingPlan">
     <option value="flex">灵活安排（每天确认）</option>
     <option value="3">一周3练</option>
     <option value="6">一周6练</option>
@@ -518,7 +518,7 @@ const DAILY_LOG_KEY='benlee_carb_daily_logs_v1';
 const FULL_STATE_ENDPOINT='https://1.12.47.127/carb-api/v1/state';
 const FULL_SYNC_META_KEY='benlee_carb_full_sync_meta_v1';
 const CURRENT_PLAN_KEY='benlee_carb_current_plans_v1';
-let foodSyncBusy=false,foodSyncMessage='',foodSyncTone='';
+let foodSyncBusy=false,foodSyncPending=false,foodSyncMessage='',foodSyncTone='';
 function loadCustomFoods(){
   try{
     const rows=JSON.parse(localStorage.getItem(CUSTOM_FOOD_KEY)||'[]');
@@ -638,7 +638,7 @@ function applyMergedFoodLibrary(remote={}){
   return{version:1,foods:customFoods,deleted:customFoodDeletions};
 }
 async function syncCustomFoods(interactive=false){
-  if(foodSyncBusy)return;
+  if(foodSyncBusy){foodSyncPending=true;return;}
   const token=getFoodSyncToken(interactive);
   if(!token){if(interactive){setFoodSyncStatus('没有输入同步码，本机食物仍已保存。','err');setFullSyncStatus('没有输入同步码，本机数据没有丢失','err');}return;}
   foodSyncBusy=true;setFoodSyncStatus('正在同步到服务器…');setFullSyncStatus('正在合并本机与服务器数据…');
@@ -661,16 +661,19 @@ async function syncCustomFoods(interactive=false){
     const stateResult=await syncBrowserStateWithHeaders(headers);
     dailyLogSyncMessage=`云端已同步 · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`;
     setFoodSyncStatus(`已同步到服务器 · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`,'ok');
-    setFullSyncStatus(`完整同步成功 · 服务器保留 ${stateResult.snapshots} 份快照`,'ok');
-    if(document.getElementById('dailyLogCard'))renderDailyLogCard(selDay);
-    if(stateResult.restored)setTimeout(()=>location.reload(),450);
+    if(stateResult.profilesPending)setFullSyncStatus('资料已保留在本机，云端尚未确认。可再点一次「完整同步」。','err');
+    else setFullSyncStatus(`完整同步成功 · 服务器保留 ${stateResult.snapshots} 份快照`,'ok');
+    refreshSyncedBrowserState(stateResult.changed);
   }catch(error){
     if(error.status===401)try{localStorage.removeItem(FOOD_SYNC_ACCESS_KEY);}catch(e){}
     dailyLogSyncMessage=error.status===401?'同步码不正确':'云端暂未同步，本机记录已保留';
     setFoodSyncStatus(error.status===401?'同步码不正确，请重新点击“云同步”。':'服务器暂时未同步，本机数据已保留，稍后可重试。','err');
     setFullSyncStatus(error.status===401?'同步码不正确，请重新点击“完整同步”':'服务器暂时未完成同步，本机数据仍然保留','err');
     if(document.getElementById('dailyLogCard'))renderDailyLogCard(selDay);
-  }finally{foodSyncBusy=false;}
+  }finally{
+    foodSyncBusy=false;
+    if(foodSyncPending){foodSyncPending=false;queueFoodSync();}
+  }
 }
 function queueFoodSync(){
   if(!getFoodSyncToken(false))return;
@@ -700,6 +703,7 @@ const TRAINING_PLANS={
 };
 const PROFILE_KEY='benlee_carb_profiles_v8';
 const ACTIVE_PROFILE_KEY='benlee_carb_active_profile_v8';
+const PROFILE_EPOCH='1970-01-01T00:00:00.000Z';
 const PROFILE_FORM_FIELDS={
   'i-name':'name','i-gender':'gender','i-goal':'goal','i-deficit':'deficit','i-formula':'formula','i-activity':'activity',
   'i-age':'age','i-h':'h','i-w':'w',startDay:'startDay',startMode:'startMode',trainingPlan:'trainingPlan'
@@ -716,7 +720,7 @@ function saveFullSyncMeta(meta){try{localStorage.setItem(FULL_SYNC_META_KEY,JSON
 function markSyncComponent(name,queue=true,userEdit=false){
   if((!syncInitializationReady&&!userEdit)||!FULL_SYNC_COMPONENTS[name])return;
   const meta=loadFullSyncMeta();meta[name]=new Date().toISOString();saveFullSyncMeta(meta);
-  if(queue&&syncInitializationReady)queueFoodSync();
+  if(queue)queueFoodSync();
 }
 function setFullSyncStatus(message,tone=''){
   fullSyncTone=tone;const el=document.getElementById('fullSyncStatus');
@@ -747,50 +751,101 @@ function restoreCurrentPlanForActiveProfile(){
 }
 function ensureLocalStateForFirstUpload(){
   const now=new Date().toISOString(),meta=loadFullSyncMeta();
-  if(readStoredJson(PROFILE_KEY)===null){
-    try{localStorage.setItem(PROFILE_KEY,JSON.stringify(loadProfiles()));}catch(e){}
-  }
   saveCurrentPlanNow(false);
-  Object.entries(FULL_SYNC_COMPONENTS).forEach(([name,key])=>{if(localStorage.getItem(key)!==null&&!meta[name])meta[name]=now;});
+  Object.entries(FULL_SYNC_COMPONENTS).forEach(([name,key])=>{if(name!=='profiles'&&localStorage.getItem(key)!==null&&!meta[name])meta[name]=now;});
   saveFullSyncMeta(meta);
 }
+
+function profileTime(value){
+  const ms=Date.parse(value||'');
+  return Number.isFinite(ms)&&ms>0?ms:0;
+}
+
+function normalizeProfileSlot(row,legacyAt){
+  if(!row||typeof row!=='object'||Array.isArray(row))return null;
+  if(profileTime(row.settingsSavedAt)||row.settingsLegacyAt===PROFILE_EPOCH||profileTime(row.settingsLegacyAt))return row;
+  // Freeze unversioned rows at their original timestamp so editing another
+  // profile doesn't make those older settings look newly edited.
+  return {...row,settingsLegacyAt:profileTime(legacyAt)?legacyAt:PROFILE_EPOCH};
+}
+
+function mergeProfileComponents(left,right){
+  const l=Array.isArray(left?.value)?left.value:[],r=Array.isArray(right?.value)?right.value:[];
+  const value=[0,1,2].map(i=>{
+    const a=normalizeProfileSlot(l[i],left?.updatedAt),b=normalizeProfileSlot(r[i],right?.updatedAt);
+    if(!a||!b)return a||b;
+    const av=profileTime(a.settingsSavedAt),bv=profileTime(b.settingsSavedAt);
+    if(av||bv)return bv>av?b:a;
+    return profileTime(b.settingsLegacyAt)>profileTime(a.settingsLegacyAt)?b:a;
+  });
+  if(!value.some(Boolean))return null;
+  const newest=Math.max(profileTime(left?.updatedAt),profileTime(right?.updatedAt),...value.map(row=>profileTime(row?.settingsSavedAt)));
+  return {value,updatedAt:new Date(newest).toISOString()};
+}
+
 function captureLocalBrowserState(){
   const meta=loadFullSyncMeta(),components={};
   Object.entries(FULL_SYNC_COMPONENTS).forEach(([name,key])=>{
-    const value=readStoredJson(key);if(value===null||!meta[name])return;
-    components[name]={updatedAt:meta[name],value};
+    const value=readStoredJson(key);
+    if(name==='profiles'){
+      const profiles=mergeProfileComponents({updatedAt:meta[name],value},null);
+      if(profiles)components[name]=profiles;
+    }else if(value!==null&&meta[name])components[name]={updatedAt:meta[name],value};
   });
   return{version:1,components};
 }
+
+function mergeBrowserComponents(left={},right={}){
+  const merged={};
+  Object.keys(FULL_SYNC_COMPONENTS).forEach(name=>{
+    const a=left[name],b=right[name];
+    if(name==='profiles'){
+      const combined=mergeProfileComponents(a,b);
+      if(combined)merged[name]=combined;
+    }else if(b&&(!a||Date.parse(b.updatedAt)>=Date.parse(a.updatedAt)))merged[name]=b;
+    else if(a)merged[name]=a;
+  });
+  return merged;
+}
+
 function applyMergedBrowserState(remote={}){
-  const meta=loadFullSyncMeta(),merged={},components=remote?.components||{};let restored=false;
-  Object.entries(FULL_SYNC_COMPONENTS).forEach(([name,key])=>{
-    const remoteRow=components[name],localValue=readStoredJson(key),localAt=meta[name]||'';
-    if(remoteRow&&(!localAt||Date.parse(remoteRow.updatedAt)>=Date.parse(localAt))){
-      merged[name]=remoteRow;
-      if(localValue===null||JSON.stringify(localValue)!==JSON.stringify(remoteRow.value))restored=true;
-      try{localStorage.setItem(key,JSON.stringify(remoteRow.value));}catch(e){}
-      meta[name]=remoteRow.updatedAt;
-    }else if(localValue!==null&&localAt){merged[name]={updatedAt:localAt,value:localValue};}
+  const meta=loadFullSyncMeta(),changed=new Set();
+  const merged=mergeBrowserComponents(captureLocalBrowserState().components,remote?.components);
+  Object.entries(merged).forEach(([name,row])=>{
+    const key=FULL_SYNC_COMPONENTS[name],json=JSON.stringify(row.value);
+    if(JSON.stringify(readStoredJson(key))!==json){
+      localStorage.setItem(key,json);
+      changed.add(name);
+    }
+    meta[name]=row.updatedAt;
   });
   saveFullSyncMeta(meta);
-  return{state:{version:1,components:merged},restored};
+  return{state:{version:1,components:merged},changed};
 }
+
 async function syncBrowserStateWithHeaders(headers){
   const response=await fetch(FULL_STATE_ENDPOINT,{headers});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Object.assign(new Error(data.error||`完整同步失败（${response.status}）`),{status:response.status});
-  const remote=data.stateBook?.current||{components:{}};
+  let remote=data.stateBook?.current||{components:{}};
   if(!Object.keys(remote.components||{}).length)ensureLocalStateForFirstUpload();
-  const local=captureLocalBrowserState();
-  const selected=applyMergedBrowserState({components:{...(remote.components||{}),...Object.fromEntries(Object.entries(local.components||{}).map(([name,row])=>{
-    const other=remote.components?.[name];return[name,!other||Date.parse(row.updatedAt)>=Date.parse(other.updatedAt)?row:other];
-  }))}});
-  const saved=await fetch(FULL_STATE_ENDPOINT,{method:'PUT',headers,body:JSON.stringify({deviceName:'网页浏览器',...selected.state})});
-  const savedData=await saved.json().catch(()=>({}));
-  if(!saved.ok)throw Object.assign(new Error(savedData.error||`完整同步失败（${saved.status}）`),{status:saved.status});
-  const finalState=applyMergedBrowserState(savedData.stateBook?.current||selected.state);
-  return{restored:selected.restored||finalState.restored,snapshots:savedData.stateBook?.snapshots?.length||0};
+  const changed=new Set();
+  let snapshots=0,profilesPending=false;
+  for(let attempt=0;attempt<2;attempt++){
+    const components=mergeBrowserComponents(captureLocalBrowserState().components,remote.components);
+    const saved=await fetch(FULL_STATE_ENDPOINT,{method:'PUT',headers,body:JSON.stringify({deviceName:'网页浏览器',version:1,components})});
+    const savedData=await saved.json().catch(()=>({}));
+    if(!saved.ok)throw Object.assign(new Error(savedData.error||`完整同步失败（${saved.status}）`),{status:saved.status});
+    const received=savedData.stateBook?.current;
+    remote=received||remote;
+    snapshots=savedData.stateBook?.snapshots?.length||0;
+    const finalState=applyMergedBrowserState(remote);
+    finalState.changed.forEach(name=>changed.add(name));
+    const accepted=mergeProfileComponents(null,received?.components?.profiles);
+    profilesPending=JSON.stringify(finalState.state.components.profiles?.value)!==JSON.stringify(accepted?.value);
+    if(!profilesPending)break;
+  }
+  return{changed,snapshots,profilesPending};
 }
 
 let tgt={high:{kcal:1403,carb:159,fat:47,prot:86},mid:{kcal:1247,carb:90,fat:60,prot:86},low:{kcal:1091,carb:37,fat:66,prot:86}};
@@ -902,42 +957,42 @@ function defaultProfiles(){
 }
 
 function loadProfiles(){
-  try{
-    const raw=localStorage.getItem(PROFILE_KEY);
-    const data=raw?JSON.parse(raw):defaultProfiles();
-    return[0,1,2].map(i=>data[i]||null);
-  }catch(e){return defaultProfiles();}
+  const data=readStoredJson(PROFILE_KEY);
+  return [0,1,2].map(i=>Array.isArray(data)&&data[i]&&typeof data[i]==='object'&&!Array.isArray(data[i])?data[i]:null);
 }
 
-function saveProfiles(list){
-  try{
-    const json=JSON.stringify(list);
-    if(localStorage.getItem(PROFILE_KEY)===json)return true;
-    localStorage.setItem(PROFILE_KEY,json);markSyncComponent('profiles',true,true);
-    return true;
-  }catch(e){return false;}
-}
+let loadedProfileSettings=null,profileDrafts=new Map(),profileNeedsMeals=false;
 
-function showProfileSaveStatus(saved){
+function showProfileSaveStatus(message,tone=''){
   const el=document.getElementById('profile-save-status');
-  el.textContent=saved?'资料已保存到这个浏览器。':'资料未能保存。请用 Safari 等浏览器打开原网址，并确认网站可以保存数据。';
-  el.className=`full-sync-status ${saved?'ok':'err'}`;
+  if(el.textContent!==message)el.textContent=message;
+  el.className=`full-sync-status ${tone}`;
 }
 
-function saveEditedProfileField(e){
-  const input=e.currentTarget,field=PROFILE_FORM_FIELDS[input.id];
-  if(input.type==='number'&&(!input.value||!input.validity.valid))return;
-  const list=loadProfiles(),values=currentProfile(),previous=list[activeProfile];
-  if(previous?.[field]===values[field])return;
-  list[activeProfile]={...(previous||values),[field]:values[field]};
-  const saved=saveProfiles(list);
-  showProfileSaveStatus(saved);
-  if(saved&&field==='name')renderProfiles();
+function profileHasDraft(){
+  return loadedProfileSettings!==null&&JSON.stringify(currentProfile())!==JSON.stringify(loadedProfileSettings);
+}
+
+function showCurrentProfileStatus(){
+  if(profileHasDraft())showProfileSaveStatus('有未保存的修改 · 当前为试算','draft');
+  else if(loadProfiles()[activeProfile])showProfileSaveStatus('已保存 · 下次打开自动使用','ok');
+  else showProfileSaveStatus('可以先试算，点「保存设置」后下次打开自动使用。');
+}
+
+function onProfileEdit(e){
+  showCurrentProfileStatus();
+  if(e.currentTarget.id==='i-name')updateAppTitle();
+  else if(e.currentTarget.tagName==='SELECT'){clearTimeout(recalculateTimer);calcUser();}
+  else scheduleRecalculate();
 }
 
 function rememberActiveProfile(i){
   activeProfile=i;
-  try{localStorage.setItem(ACTIVE_PROFILE_KEY,String(i));}catch(e){}
+  try{
+    const value=String(i);
+    if(localStorage.getItem(ACTIVE_PROFILE_KEY)!==value)localStorage.setItem(ACTIVE_PROFILE_KEY,value);
+    return localStorage.getItem(ACTIVE_PROFILE_KEY)===value;
+  }catch(e){return false;}
 }
 
 function currentProfile(){
@@ -979,38 +1034,87 @@ function renderProfiles(){
   const list=loadProfiles();
   holder.innerHTML='';
   list.forEach((p,i)=>{
-    const wrap=document.createElement('div');wrap.className='prof';
     const use=document.createElement('button');use.type='button';use.className='prof-use'+(i===activeProfile?' on':'');
-    use.textContent=p&&p.name?p.name:`人物${i+1}`;
-    use.title='切换到这个人物';
+    use.textContent=p?.name||defaultProfiles()[i]?.name||`人物${i+1}`;
+    use.setAttribute('aria-pressed',String(i===activeProfile));
     use.onclick=()=>useProfile(i);
-    const save=document.createElement('button');save.type='button';save.className='prof-save';save.textContent='存';
-    save.title='保存当前设置到这个人物';
-    save.onclick=()=>saveProfile(i);
-    wrap.append(use,save);holder.appendChild(wrap);
+    holder.appendChild(use);
   });
 }
 
-function saveProfile(i){
-  if(!validBodyInputs()){alert('请先完整填写有效的年龄、身高和体重');return;}
-  const list=loadProfiles();
-  list[i]=currentProfile();
-  const saved=saveProfiles(list);
-  showProfileSaveStatus(saved);
-  if(saved)useProfile(i);
+function saveProfileSettings(){
+  const invalid=invalidBodyField();
+  if(invalid){
+    showProfileSaveStatus(`未保存：请填写有效的${invalid.labels[0]?.textContent||'年龄、身高和体重'}。`,'err');
+    invalid.focus();
+    return;
+  }
+  clearTimeout(recalculateTimer);
+  const legacyAt=loadFullSyncMeta().profiles;
+  const list=loadProfiles().map(row=>normalizeProfileSlot(row,legacyAt));
+  const former=list[activeProfile],values=currentProfile();
+  const unchanged=!!profileTime(former?.settingsSavedAt)&&Object.entries(values).every(([key,value])=>former[key]===value);
+  if(!unchanged){
+    const previousName=former?.mealTemplateProfileName||loadedProfileSettings?.name;
+    const savedAt=new Date(Math.max(Date.now(),profileTime(former?.settingsSavedAt)+1)).toISOString();
+    const settings={...former,...values,settingsSavedAt:savedAt};
+    delete settings.settingsLegacyAt;
+    if(previousName&&previousName!==values.name&&Object.hasOwn(loadMealTemplates(),`${activeProfile}:${previousName}`)){
+      settings.mealTemplateProfileName=previousName;
+    }
+    list[activeProfile]=settings;
+    try{
+      const json=JSON.stringify(list);
+      localStorage.setItem(PROFILE_KEY,json);
+      if(localStorage.getItem(PROFILE_KEY)!==json)throw new Error('profile verification failed');
+    }catch(e){
+      showProfileSaveStatus('未保存：这个浏览器没能保存资料。请不要关闭页面，可以重试。','err');
+      return;
+    }
+    markSyncComponent('profiles',true,true);
+  }
+  loadedProfileSettings=values;
+  profileDrafts.delete(activeProfile);
+  const remembered=rememberActiveProfile(activeProfile);
+  renderProfiles();
+  if(remembered)showCurrentProfileStatus();
+  else showProfileSaveStatus('资料已保存，但浏览器没能记住当前人物。下次打开可重新选择。','err');
+  updateAppTitle();
+  renderProfilePlan(false,true);
+}
+
+function loadProfileForm(draft=null){
+  fillProfile(loadProfiles()[activeProfile]||defaultProfiles()[activeProfile]||{});
+  loadedProfileSettings=currentProfile();
+  if(draft)fillProfile(draft);
+  showCurrentProfileStatus();
+  updateAppTitle();
+}
+
+function refreshSyncedBrowserState(changed){
+  if(changed.has('profiles')){
+    if(!profileHasDraft())loadProfileForm();
+    renderProfiles();
+  }
+  if(changed.has('currentPlans')&&restoreCurrentPlanForActiveProfile())profileNeedsMeals=false;
+  if(changed.size)renderProfilePlan(false,false);
+  else if(document.getElementById('dailyLogCard'))renderDailyLogCard(selDay);
 }
 
 function useProfile(i){
-  const list=loadProfiles();
-  if(!list[i]){saveProfile(i);return;}
-  const switched=i!==activeProfile;
+  if(i===activeProfile)return;
+  if(profileHasDraft())profileDrafts.set(activeProfile,currentProfile());
+  else profileDrafts.delete(activeProfile);
   clearTimeout(recalculateTimer);
-  rememberActiveProfile(i);
-  fillProfile(list[i]);
+  if(loadProfiles()[i]||i===0)rememberActiveProfile(i);
+  else activeProfile=i;
+  loadProfileForm(profileDrafts.get(i));
   renderProfiles();
-  updateAppTitle();
-  const restored=switched&&restoreCurrentPlanForActiveProfile();
-  if(validBodyInputs())applyTrainingPlan(switched&&!restored,switched&&!restored);
+  pantryFoods=Array.from({length:7},()=>[]);
+  const restored=restoreCurrentPlanForActiveProfile();
+  profileNeedsMeals=!restored;
+  if(profileNeedsMeals)meals=Array.from({length:7},()=>[[],[],[],[]]);
+  renderProfilePlan(!restored,!profileHasDraft()&&!!loadProfiles()[i]);
 }
 
 let recalculateTimer=null;
@@ -1021,23 +1125,29 @@ function updateAppTitle(){
   document.getElementById('appttl').innerHTML=`${escapeHtml(name)}的 <em>${formula==='ding'?'叮叮减脂餐单':'碳循环餐单'}</em><span class="ver">V8</span>`;
 }
 
-function validBodyInputs(){
-  const age=+document.getElementById('i-age').value;
-  const h=+document.getElementById('i-h').value;
-  const w=+document.getElementById('i-w').value;
-  return age>=18&&age<=100&&h>=120&&h<=230&&w>=30&&w<=300;
+function invalidBodyField(){
+  return ['i-age','i-h','i-w'].map(id=>document.getElementById(id)).find(el=>!el.validity.valid);
 }
+function validBodyInputs(){return !invalidBodyField();}
 
 function scheduleRecalculate(){
   clearTimeout(recalculateTimer);
-  if(!validBodyInputs())return;
   recalculateTimer=setTimeout(calcUser,250);
 }
 
 function calcUser(){
   updateAppTitle();
-  if(!validBodyInputs())return;
-  applyTrainingPlan(false,false);
+  renderProfilePlan(false,false);
+}
+
+function renderProfilePlan(selectPlanDay=false,persistFlex=false){
+  const valid=validBodyInputs();
+  document.getElementById('week').style.display=valid?'':'none';
+  document.getElementById('det').style.display=valid?'':'none';
+  document.getElementById('statsRow').style.display=valid?'':'none';
+  if(!valid)return;
+  applyTrainingPlan(profileNeedsMeals,selectPlanDay||profileNeedsMeals,persistFlex);
+  profileNeedsMeals=false;
 }
 
 function currentFormulaMode(){
@@ -1145,7 +1255,7 @@ function allocateBoundedFlexKcal(total,indices,weights,minKcal,maxKcal){
   return result;
 }
 
-function updateFlexTargets(){
+function updateFlexTargets(persist=true){
   const ep=userEnergyProfile();const base=macroDefaults(ep);const today=todayIndex();
   const loaded=loadFlexProfileState();flexState=loaded.state;
   const neutral=flexTargetFromKcal(ep.dailyKcal,base);
@@ -1171,7 +1281,7 @@ function updateFlexTargets(){
     return flexTargetFromKcal(allocated[i]??ep.dailyKcal,base);
   });
   flexState.targets=dayTargets.map(x=>({...x}));
-  saveFlexProfileState(loaded.store,flexState,loaded.key);
+  if(persist)saveFlexProfileState(loaded.store,flexState,loaded.key);
 
   wT=flexState.status.map(x=>x==='train'?'train':x==='rest'?'rest':'pending');
   dMode=flexState.status.map(x=>x==='train'?'训练':x==='rest'?'休息':'待确认');
@@ -1207,7 +1317,7 @@ function setFlexToday(status){
   const loaded=loadFlexProfileState(),today=todayIndex();
   loaded.state.status[today]=status;loaded.state.locked[today]=false;
   saveFlexProfileState(loaded.store,loaded.state,loaded.key);
-  applyTrainingPlan(false);
+  applyTrainingPlan(false,true,!profileHasDraft());
 }
 
 function updateExcelTargets(){
@@ -1253,7 +1363,7 @@ function updateTargets(){
   else updateExcelTargets();
 }
 
-function applyTrainingPlan(resetMeals=true,selectPlanDay=true){
+function applyTrainingPlan(resetMeals=true,selectPlanDay=true,persistFlex=true){
   document.getElementById('i-deficit').disabled=document.getElementById('i-goal').value!=='cut';
   const start=+document.getElementById('startDay').value;
   const startMode=document.getElementById('startMode').value;
@@ -1267,7 +1377,7 @@ function applyTrainingPlan(resetMeals=true,selectPlanDay=true){
     if(selectPlanDay)selDay=todayIndex();
     document.getElementById('planSecTitle').textContent='一周灵活热量安排';
     document.getElementById('planHint').textContent='每天只确认今天训练或休息；基础热量由个人公式计算，过去日锁定，只重算今天和未来。';
-    updateFlexTargets();
+    updateFlexTargets(persistFlex);
     if(resetMeals)meals=buildMeals();
     renderWeek();renderDetail();
     return;
@@ -1316,7 +1426,7 @@ function renderWeek(){
 function todayIndex(){return(new Date().getDay()+6)%7;}
 function activeTypeOrder(){return currentFormulaMode()==='ding'?DING_TORD:TORD;}
 function cycleType(i){if(isFlexPlan())return;const ord=activeTypeOrder();wT[i]=ord[(ord.indexOf(wT[i])+1+ord.length)%ord.length];updateTargets();renderWeek();renderDetail();}
-function selectDay(i){selDay=i;renderWeek();document.getElementById('det').style.display='';renderDetail();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function selectDay(i){if(!validBodyInputs())return;selDay=i;renderWeek();document.getElementById('det').style.display='';renderDetail();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'});}
 
 function planPattern(){
   const planKey=document.getElementById('trainingPlan').value||'3';
@@ -1507,8 +1617,8 @@ function cloneMeals(dayMeals){
 }
 
 function mealProfileKey(){
-  const p=currentProfile();
-  return `${activeProfile}:${p.name||'User'}`;
+  const name=loadProfiles()[activeProfile]?.mealTemplateProfileName||loadedProfileSettings?.name||currentProfile().name;
+  return `${activeProfile}:${name||'User'}`;
 }
 
 function loadMealTemplates(){
@@ -3218,16 +3328,15 @@ document.getElementById('ov').onclick=e=>{if(e.target===document.getElementById(
 const profiles=loadProfiles();
 const rememberedProfile=readStoredJson(ACTIVE_PROFILE_KEY);
 activeProfile=Number.isInteger(rememberedProfile)&&profiles[rememberedProfile]?rememberedProfile:0;
-fillProfile(profiles[activeProfile]||defaultProfiles()[0]);
-updateAppTitle();
+loadProfileForm();
 renderProfiles();
 const restoredCurrentPlan=restoreCurrentPlanForActiveProfile();
-document.getElementById('det').style.display='';
-applyTrainingPlan(!restoredCurrentPlan,!restoredCurrentPlan);
+profileNeedsMeals=!restoredCurrentPlan;
+renderProfilePlan(!restoredCurrentPlan,!!profiles[activeProfile]);
 Object.keys(PROFILE_FORM_FIELDS).forEach(id=>{
   const input=document.getElementById(id);
-  input.addEventListener('change',saveEditedProfileField);
-  if(input.tagName!=='SELECT')input.addEventListener('input',saveEditedProfileField);
+  input.addEventListener('change',onProfileEdit);
+  if(input.tagName!=='SELECT')input.addEventListener('input',onProfileEdit);
 });
 planPersistenceReady=true;
 setTimeout(async()=>{await syncCustomFoods(false);syncInitializationReady=true;},500);
