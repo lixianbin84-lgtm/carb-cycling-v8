@@ -62,7 +62,8 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .today-jump{border:1px solid var(--bd);background:var(--sur);color:var(--acc);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;}
 
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;}
-.dc{background:var(--sur);border:1.5px solid var(--bd);border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;position:relative;user-select:none;min-height:76px;box-shadow:0 2px 8px rgba(0,0,0,.03);}
+.dc{background:var(--sur);border:1.5px solid var(--bd);border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;position:relative;user-select:none;min-height:76px;min-width:0;font:inherit;box-shadow:0 2px 8px rgba(0,0,0,.03);}
+.dc>span{display:block;}
 .dc.sel{box-shadow:0 0 0 2.5px var(--acc);}
 .dc.H{border-color:var(--hi-bd);background:var(--hi-bg);}
 .dc.M{border-color:var(--mi-bd);background:var(--mi-bg);}
@@ -77,13 +78,24 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .srow{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:8px;margin-bottom:10px;padding:10px;background:var(--sur);border:1px solid var(--bd);border-radius:14px;font-size:12px;color:var(--tx2);}
 .ssel{height:34px;padding:5px 8px;border:1px solid var(--bd);border-radius:10px;font-size:13px;background:var(--sur);outline:none;min-width:0;}
 .hint{grid-column:1/-1;font-size:11px;color:var(--tx3);line-height:1.4;}
-.flex-checkin{grid-column:1/-1;display:none;grid-template-columns:auto auto auto 1fr;gap:7px;align-items:center;padding-top:9px;border-top:1px solid var(--bd);}
+.flex-checkin{grid-column:1/-1;display:none;gap:7px;padding-top:9px;border-top:1px solid var(--bd);}
 .flex-checkin.show{display:grid;}
-.flex-title{font-size:12px;font-weight:800;color:var(--tx);white-space:nowrap;}
-.flex-choice{height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.flex-title{font-size:13px;font-weight:800;color:var(--tx);}
+.flex-buttons{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;}
+.flex-choice{min-height:37px;padding:0 10px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.flex-choice:disabled{opacity:.48;cursor:default;}
+.flex-choice[hidden]{display:none;}
 .flex-choice.train.on{border-color:var(--hi-bd);background:var(--hi-bg);color:var(--hi);box-shadow:0 0 0 2px rgba(26,158,110,.10);}
 .flex-choice.rest.on{border-color:var(--lo-bd);background:var(--lo-bg);color:var(--lo);box-shadow:0 0 0 2px rgba(212,87,47,.08);}
-.flex-budget{font-size:10px;color:var(--tx3);line-height:1.45;text-align:right;}
+.flex-budget,.flex-record-status{font-size:11px;color:var(--tx2);line-height:1.45;}
+.flex-record-status.ok{color:var(--acc);}
+.flex-record-status.err{color:var(--red);}
+.flex-history{border-top:1px solid var(--bd);padding-top:6px;}
+.flex-history summary{color:var(--acc);font-size:11px;cursor:pointer;}
+.flex-history-list{max-height:180px;overflow:auto;padding-top:3px;}
+.flex-history-week{border-top:1px solid var(--bd);padding:6px 0;color:var(--tx2);font-size:11px;line-height:1.55;}
+.flex-history-week:first-child{border-top:0;}
+.dc-date{font-size:9px;color:var(--tx2);margin-top:1px;}
 
 .det{background:var(--sur);border:1px solid rgba(226,226,222,.9);border-radius:18px;overflow:visible;box-shadow:0 8px 24px rgba(0,0,0,.05);}
 .day-sticky{position:sticky;top:var(--app-header-height);z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px 18px 0 0;}
@@ -330,9 +342,6 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .dc{min-height:72px;padding-top:7px;}
   .srow{grid-template-columns:auto 1fr;gap:7px 8px;}
   .hint{grid-column:1/-1;}
-  .flex-checkin{grid-template-columns:1fr 1fr;}
-  .flex-title,.flex-budget{grid-column:1/-1;text-align:left;}
-  .flex-choice{width:100%;}
   .food-row{grid-template-columns:8px minmax(78px,1fr) 24px 54px 24px 14px minmax(40px,auto) 28px 28px;gap:4px;padding:7px 6px;}
   .pantry-row{grid-template-columns:1fr;}
   .pantry-btn{width:100%;}
@@ -413,10 +422,18 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   </select>
   <span class="hint" id="planHint">自动按一周3练排为 2高3中2低；右键可微调</span>
   <div class="flex-checkin" id="flexCheckin">
-    <span class="flex-title">今天练不练？</span>
-    <button class="flex-choice train" id="flexTrainBtn" type="button" onclick="setFlexToday('train')">🏋️ 今天训练</button>
-    <button class="flex-choice rest" id="flexRestBtn" type="button" onclick="setFlexToday('rest')">🌿 今天休息</button>
+    <span class="flex-title" id="flexRecordTitle">记录运动</span>
+    <div class="flex-buttons" role="group" aria-labelledby="flexRecordTitle">
+      <button class="flex-choice train" id="flexTrainBtn" type="button" onclick="recordFlexDay(selDay,'train')">🏋️ 有运动</button>
+      <button class="flex-choice rest" id="flexRestBtn" type="button" onclick="recordFlexDay(selDay,'rest')">🌿 没运动</button>
+      <button class="flex-choice" id="flexClearBtn" type="button" onclick="recordFlexDay(selDay,null)" hidden>撤销</button>
+    </div>
+    <span class="flex-record-status" id="flexRecordStatus" role="status"></span>
     <span class="flex-budget" id="flexBudget"></span>
+    <details class="flex-history" id="flexHistory" hidden>
+      <summary>往周运动记录</summary>
+      <div class="flex-history-list" id="flexHistoryList"></div>
+    </details>
   </div>
 </div>
 <div class="week" id="week"></div>
@@ -661,7 +678,7 @@ async function syncCustomFoods(interactive=false){
     const stateResult=await syncBrowserStateWithHeaders(headers);
     dailyLogSyncMessage=`云端已同步 · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`;
     setFoodSyncStatus(`已同步到服务器 · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`,'ok');
-    if(stateResult.profilesPending)setFullSyncStatus('资料已保留在本机，云端尚未确认。可再点一次「完整同步」。','err');
+    if(stateResult.profilesPending||stateResult.flexPending)setFullSyncStatus('资料和运动记录已保留在本机，云端尚未全部确认。可再点一次「完整同步」。','err');
     else setFullSyncStatus(`完整同步成功 · 服务器保留 ${stateResult.snapshots} 份快照`,'ok');
     refreshSyncedBrowserState(stateResult.changed);
   }catch(error){
@@ -790,6 +807,9 @@ function captureLocalBrowserState(){
     if(name==='profiles'){
       const profiles=mergeProfileComponents({updatedAt:meta[name],value},null);
       if(profiles)components[name]=profiles;
+    }else if(name==='flexPlan'){
+      const flex=mergeFlexPlanComponents({updatedAt:meta[name],value},null);
+      if(flex&&(meta[name]||flexRecordsSignature(flex)!=='[]'))components[name]=flex;
     }else if(value!==null&&meta[name])components[name]={updatedAt:meta[name],value};
   });
   return{version:1,components};
@@ -801,6 +821,9 @@ function mergeBrowserComponents(left={},right={}){
     const a=left[name],b=right[name];
     if(name==='profiles'){
       const combined=mergeProfileComponents(a,b);
+      if(combined)merged[name]=combined;
+    }else if(name==='flexPlan'){
+      const combined=mergeFlexPlanComponents(a,b);
       if(combined)merged[name]=combined;
     }else if(b&&(!a||Date.parse(b.updatedAt)>=Date.parse(a.updatedAt)))merged[name]=b;
     else if(a)merged[name]=a;
@@ -830,7 +853,7 @@ async function syncBrowserStateWithHeaders(headers){
   let remote=data.stateBook?.current||{components:{}};
   if(!Object.keys(remote.components||{}).length)ensureLocalStateForFirstUpload();
   const changed=new Set();
-  let snapshots=0,profilesPending=false;
+  let snapshots=0,profilesPending=false,flexPending=false;
   for(let attempt=0;attempt<2;attempt++){
     const components=mergeBrowserComponents(captureLocalBrowserState().components,remote.components);
     const saved=await fetch(FULL_STATE_ENDPOINT,{method:'PUT',headers,body:JSON.stringify({deviceName:'网页浏览器',version:1,components})});
@@ -843,15 +866,16 @@ async function syncBrowserStateWithHeaders(headers){
     finalState.changed.forEach(name=>changed.add(name));
     const accepted=mergeProfileComponents(null,received?.components?.profiles);
     profilesPending=JSON.stringify(finalState.state.components.profiles?.value)!==JSON.stringify(accepted?.value);
-    if(!profilesPending)break;
+    flexPending=flexRecordsSignature(finalState.state.components.flexPlan)!==flexRecordsSignature(received?.components?.flexPlan);
+    if(!profilesPending&&!flexPending)break;
   }
-  return{changed,snapshots,profilesPending};
+  return{changed,snapshots,profilesPending,flexPending};
 }
 
 let tgt={high:{kcal:1403,carb:159,fat:47,prot:86},mid:{kcal:1247,carb:90,fat:60,prot:86},low:{kcal:1091,carb:37,fat:66,prot:86}};
 let wT=['mid','high','mid','high','low','mid','low'];
 let dMode=['休息','训练','休息','训练','休息','休息','休息'];
-let dayTargets=Array(7).fill(null);let flexState=null;
+let dayTargets=Array(7).fill(null);let flexState=null,flexCalendarDate='';
 let selDay=0;let setupOpen=true;let meals=buildMeals();let _mc=null;let activeProfile=0;
 let pantryFoods=Array.from({length:7},()=>[]);
 let foodHubContext=null;
@@ -981,7 +1005,10 @@ function showCurrentProfileStatus(){
 
 function onProfileEdit(e){
   showCurrentProfileStatus();
-  if(e.currentTarget.id==='i-name')updateAppTitle();
+  if(e.currentTarget.id==='i-name'){
+    updateAppTitle();
+    if(isFlexPlan()&&validBodyInputs())renderFlexCheckin();
+  }
   else if(e.currentTarget.tagName==='SELECT'){clearTimeout(recalculateTimer);calcUser();}
   else scheduleRecalculate();
 }
@@ -1114,7 +1141,7 @@ function useProfile(i){
   const restored=restoreCurrentPlanForActiveProfile();
   profileNeedsMeals=!restored;
   if(profileNeedsMeals)meals=Array.from({length:7},()=>[[],[],[],[]]);
-  renderProfilePlan(!restored,!profileHasDraft()&&!!loadProfiles()[i]);
+  renderProfilePlan(!restored||isFlexPlan(),!profileHasDraft()&&!!loadProfiles()[i]);
 }
 
 let recalculateTimer=null;
@@ -1145,7 +1172,10 @@ function renderProfilePlan(selectPlanDay=false,persistFlex=false){
   document.getElementById('week').style.display=valid?'':'none';
   document.getElementById('det').style.display=valid?'':'none';
   document.getElementById('statsRow').style.display=valid?'':'none';
-  if(!valid)return;
+  if(!valid){
+    document.getElementById('flexCheckin').classList.remove('show');
+    return;
+  }
   applyTrainingPlan(profileNeedsMeals,selectPlanDay||profileNeedsMeals,persistFlex);
   profileNeedsMeals=false;
 }
@@ -1197,30 +1227,103 @@ function showEnergyStats(ep,highKcal,lowKcal){
 function isFlexPlan(){return document.getElementById('trainingPlan')?.value==='flex';}
 
 function currentWeekKey(){
-  const now=new Date();
-  const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-todayIndex());
-  const y=monday.getFullYear(),m=String(monday.getMonth()+1).padStart(2,'0'),d=String(monday.getDate()).padStart(2,'0');
-  return`${y}-${m}-${d}`;
+  return dateForDay(0);
+}
+
+function normalizeFlexRecord(raw={},legacy=PROFILE_EPOCH){
+  const status=Array.from({length:7},(_,i)=>['train','rest'].includes(raw.status?.[i])?raw.status[i]:null);
+  const locked=Array.from({length:7},(_,i)=>!!raw.locked?.[i]);
+  const targets=Array.from({length:7},(_,i)=>validFlexTarget(raw.targets?.[i])?raw.targets[i]:null);
+  const statusAt=status.map((value,i)=>{
+    const stamp=raw.statusAt?.[i];
+    return profileTime(stamp)||stamp===PROFILE_EPOCH?stamp:value?legacy:null;
+  });
+  return {status,locked,targets,statusAt};
+}
+
+function flexWeeks(value,updatedAt){
+  const timestamp=profileTime(updatedAt)?updatedAt:PROFILE_EPOCH;
+  const weeks={};
+  const append=(weekKey,profiles)=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(weekKey||'')||!profiles)return;
+    weeks[weekKey]={};
+    [0,1,2].forEach(i=>{
+      const key=`p${i}`;
+      if(profiles[key]&&typeof profiles[key]==='object')weeks[weekKey][key]=normalizeFlexRecord(profiles[key],timestamp);
+    });
+  };
+  Object.entries(value?.history||{}).forEach(([week,profiles])=>append(week,profiles));
+  append(value?.weekKey,value?.profiles);
+  return weeks;
+}
+
+function packFlexWeeks(weeks,weekKey){
+  const history={};
+  Object.keys(weeks).sort().forEach(week=>{
+    if(week!==weekKey&&Object.values(weeks[week]).some(row=>row.statusAt.some(Boolean)))history[week]=weeks[week];
+  });
+  return{weekKey,profiles:weeks[weekKey]||{},history};
 }
 
 function loadFlexProfileState(){
   const weekKey=currentWeekKey();
-  let store;
-  try{store=JSON.parse(localStorage.getItem(FLEX_PLAN_KEY)||'null');}catch(e){store=null;}
-  if(!store||store.weekKey!==weekKey||!store.profiles)store={weekKey,profiles:{}};
+  const store=packFlexWeeks(flexWeeks(readStoredJson(FLEX_PLAN_KEY),loadFullSyncMeta().flexPlan),weekKey);
   const key=`p${activeProfile}`;
-  const raw=store.profiles[key]||{};
-  const status=Array.from({length:7},(_,i)=>['train','rest'].includes(raw.status?.[i])?raw.status[i]:null);
-  const locked=Array.from({length:7},(_,i)=>!!raw.locked?.[i]);
-  const targets=Array.from({length:7},(_,i)=>raw.targets?.[i]||null);
-  const state={status,locked,targets};
+  const state=store.profiles[key]||normalizeFlexRecord();
   store.profiles[key]=state;
   return{store,state,key};
 }
 
-function saveFlexProfileState(store,state,key=`p${activeProfile}`){
-  store.weekKey=currentWeekKey();store.profiles=store.profiles||{};store.profiles[key]=state;
-  try{localStorage.setItem(FLEX_PLAN_KEY,JSON.stringify(store));markSyncComponent('flexPlan');}catch(e){}
+function saveFlexProfileState(store,recorded=false){
+  try{
+    const json=JSON.stringify(store);
+    if(json===localStorage.getItem(FLEX_PLAN_KEY))return true;
+    localStorage.setItem(FLEX_PLAN_KEY,json);
+    if(localStorage.getItem(FLEX_PLAN_KEY)!==json)return false;
+    if(recorded)markSyncComponent('flexPlan',true,true);
+    return true;
+  }catch(e){return false;}
+}
+
+function mergeFlexPlanComponents(left,right){
+  const a=flexWeeks(left?.value,left?.updatedAt),b=flexWeeks(right?.value,right?.updatedAt);
+  const dates=[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
+  if(!dates.length)return null;
+  const combined={};
+  let newest=Math.max(profileTime(left?.updatedAt),profileTime(right?.updatedAt));
+  dates.forEach(week=>{
+    const profiles={};
+    Object.keys({...a[week],...b[week]}).sort().forEach(key=>{
+      const l=a[week]?.[key],r=b[week]?.[key];
+      if(!l||!r)profiles[key]=l||r;
+      else{
+        const row=normalizeFlexRecord();
+        for(let i=0;i<7;i++){
+          const preferRight=(r.statusAt[i]&&(!l.statusAt[i]||profileTime(r.statusAt[i])>profileTime(l.statusAt[i])))||
+            (!l.statusAt[i]&&!r.statusAt[i]&&r.locked[i]&&!l.locked[i]);
+          const first=preferRight?r:l,second=preferRight?l:r;
+          row.status[i]=first.status[i];row.statusAt[i]=first.statusAt[i];
+          const from=first.targets[i]?first:second;
+          row.targets[i]=from.targets[i];row.locked[i]=!!from.targets[i]&&from.locked[i];
+        }
+        profiles[key]=row;
+      }
+      profiles[key].statusAt.forEach(stamp=>{newest=Math.max(newest,profileTime(stamp));});
+    });
+    combined[week]=profiles;
+  });
+  return{value:packFlexWeeks(combined,dates.at(-1)),updatedAt:new Date(newest).toISOString()};
+}
+
+function flexRecordsSignature(component){
+  const weeks=flexWeeks(component?.value,component?.updatedAt),entries=[];
+  Object.keys(weeks).sort().forEach(week=>{
+    Object.keys(weeks[week]).sort().forEach(key=>{
+      const row=weeks[week][key];
+      row.statusAt.forEach((stamp,i)=>{if(stamp)entries.push([week,key,i,stamp,row.status[i]]);});
+    });
+  });
+  return JSON.stringify(entries);
 }
 
 function flexTargetFromKcal(kcal,base){
@@ -1234,55 +1337,51 @@ function validFlexTarget(value){
 }
 
 function allocateBoundedFlexKcal(total,indices,weights,minKcal,maxKcal){
-  const result={};let active=indices.slice();let remaining=Math.max(0,total);
-  while(active.length){
-    const weightTotal=active.reduce((s,i)=>s+(weights[i]||1),0)||active.length;
-    const clipped=[];
-    active.forEach(i=>{
-      const raw=remaining*(weights[i]||1)/weightTotal;
-      if(raw<minKcal)clipped.push([i,minKcal]);
-      else if(raw>maxKcal)clipped.push([i,maxKcal]);
-    });
-    if(!clipped.length){
-      active.forEach(i=>{result[i]=Math.max(0,remaining*(weights[i]||1)/weightTotal);});
-      break;
-    }
-    const clippedIds=new Set(clipped.map(([i])=>i));
-    clipped.forEach(([i,value])=>{result[i]=value;remaining-=value;});
-    active=active.filter(i=>!clippedIds.has(i));
-    if(remaining<=0){active.forEach(i=>{result[i]=minKcal;});break;}
+  if(!indices.length)return{};
+  const n=indices.length,min=Math.ceil(minKcal),max=Math.max(min,Math.floor(maxKcal));
+  const goal=Math.min(n*max,Math.max(n*min,Math.round(total)));
+  const clamp=x=>Math.min(max,Math.max(min,x));
+  let lo=0,hi=(max+1)/Math.min(...indices.map(i=>weights[i]||1));
+  for(let pass=0;pass<42;pass++){
+    const mid=(lo+hi)/2,sum=indices.reduce((s,i)=>s+clamp(mid*(weights[i]||1)),0);
+    if(sum<=goal)lo=mid;else hi=mid;
   }
+  const scaled=indices.map(i=>({i,value:clamp(lo*(weights[i]||1))}));
+  const result=Object.fromEntries(scaled.map(({i,value})=>[i,Math.floor(value)]));
+  let remainder=goal-Object.values(result).reduce((sum,value)=>sum+value,0);
+  scaled.sort((a,b)=>(b.value%1)-(a.value%1)||a.i-b.i).forEach(({i})=>{
+    if(remainder>0&&result[i]<max){result[i]++;remainder--;}
+  });
   return result;
 }
 
-function updateFlexTargets(persist=true){
-  const ep=userEnergyProfile();const base=macroDefaults(ep);const today=todayIndex();
-  const loaded=loadFlexProfileState();flexState=loaded.state;
+function calculateFlexTargets(state,ep,today,reopened=-1){
+  const base=macroDefaults(ep);
   const neutral=flexTargetFromKcal(ep.dailyKcal,base);
-
-  for(let i=0;i<today;i++){
-    if(!flexState.locked[i]){
-      flexState.targets[i]=validFlexTarget(flexState.targets[i])?flexState.targets[i]:neutral;
-      flexState.locked[i]=true;
+  for(let i=0;i<7;i++){
+    state.locked[i]=i<today&&i!==reopened;
+    if(state.locked[i]&&!validFlexTarget(state.targets[i])){
+      state.targets[i]=neutral;
     }
   }
-  for(let i=today;i<7;i++)flexState.locked[i]=false;
-
-  const lockedKcal=flexState.locked.reduce((sum,locked,i)=>sum+(locked&&validFlexTarget(flexState.targets[i])?+flexState.targets[i].kcal:0),0);
-  const openDays=Array.from({length:7},(_,i)=>i).filter(i=>!flexState.locked[i]);
-  const weights=flexState.status.map(x=>x==='train'?1.10:x==='rest'?0.90:1);
+  const lockedKcal=state.locked.reduce((sum,locked,i)=>sum+(locked?Math.round(+state.targets[i].kcal):0),0);
+  const openDays=state.locked.flatMap((locked,i)=>locked?[]:[i]);
+  const weights=state.status.map(x=>x==='train'?1.10:x==='rest'?0.90:1);
   const fixedKcal=base.prot*4+base.fat*9;
   const minKcal=Math.max(fixedKcal,ep.dailyKcal*.88,ep.bmr*.95);
   const maxKcal=Math.max(minKcal,ep.dailyKcal*1.12);
-  const allocated=allocateBoundedFlexKcal(ep.dailyKcal*7-lockedKcal,openDays,weights,minKcal,maxKcal);
+  const allocated=allocateBoundedFlexKcal(Math.round(ep.dailyKcal*7)-lockedKcal,openDays,weights,minKcal,maxKcal);
+  state.targets=state.targets.map((target,i)=>state.locked[i]?target:flexTargetFromKcal(allocated[i]??ep.dailyKcal,base));
+  if(reopened>=0&&reopened<today)state.locked[reopened]=true;
+}
 
-  dayTargets=Array.from({length:7},(_,i)=>{
-    if(flexState.locked[i]&&validFlexTarget(flexState.targets[i]))return flexState.targets[i];
-    return flexTargetFromKcal(allocated[i]??ep.dailyKcal,base);
-  });
-  flexState.targets=dayTargets.map(x=>({...x}));
-  if(persist)saveFlexProfileState(loaded.store,flexState,loaded.key);
-
+function updateFlexTargets(persist=true){
+  const ep=userEnergyProfile(),today=todayIndex();
+  const loaded=loadFlexProfileState();flexState=loaded.state;
+  calculateFlexTargets(flexState,ep,today);
+  dayTargets=flexState.targets;
+  if(persist)saveFlexProfileState(loaded.store);
+  flexCalendarDate=dateForDay(today);
   wT=flexState.status.map(x=>x==='train'?'train':x==='rest'?'rest':'pending');
   dMode=flexState.status.map(x=>x==='train'?'训练':x==='rest'?'休息':'待确认');
   const byKcal=dayTargets.slice().sort((a,b)=>a.kcal-b.kcal);
@@ -1292,32 +1391,81 @@ function updateFlexTargets(persist=true){
   showEnergyStats(ep,train.kcal,rest.kcal);
   document.querySelector('#s-hk+.l').textContent='较高日 kcal';
   document.querySelector('#s-lk+.l').textContent='较低日 kcal';
-  const actualWeek=dayTargets.reduce((s,x)=>s+x.kcal,0);
-  const gap=Math.round(actualWeek-ep.dailyKcal*7);
-  document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}；公式日均 ${Math.round(ep.dailyKcal)} kcal，本周约 ${Math.round(ep.dailyKcal*7)} kcal。每天确认训练/休息后，只重算今天和未来；过去日锁定，补偿限制在安全幅度内${gap?`（安全限制后与公式周目标相差 ${gap>0?'+':''}${gap} kcal）`:''}。`;
-  renderFlexCheckin(ep,lockedKcal);
+  const gap=dayTargets.reduce((sum,x)=>sum+Math.round(+x.kcal),0)-Math.round(ep.dailyKcal*7);
+  document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}；公式日均 ${Math.round(ep.dailyKcal)} kcal。运动记录只在同一周内调配目标，不另加运动消耗。${gap?`受每日上下限影响，实际分配比公式周目标${gap>0?'多':'少'} ${Math.abs(gap)} kcal。`:''}`;
+  renderFlexCheckin(ep);
+  renderFlexHistory(loaded.store.history);
 }
 
-function renderFlexCheckin(ep=null,lockedKcal=0){
+function shortFlexDate(value){
+  const [,m,d]=value.split('-');
+  return`${+m}/${+d}`;
+}
+
+function renderFlexHistory(history){
+  const detail=document.getElementById('flexHistory'),list=document.getElementById('flexHistoryList');
+  const entries=Object.keys(history).filter(key=>key<currentWeekKey()).sort().reverse().flatMap(week=>{
+    const person=history[week][`p${activeProfile}`];
+    if(!person?.status.some(Boolean))return [];
+    return [`<div class="flex-history-week"><strong>${escapeHtml(week)} 起</strong><br>${person.status.flatMap((status,i)=>{
+      if(!status)return [];
+      const kcal=person.targets[i]?.kcal;
+      return [`${DAYS[i]} ${status==='train'?'有运动':'没运动'}${Number.isFinite(+kcal)&&kcal!==undefined?`（${Math.round(+kcal)} kcal）`:''}`];
+    }).join(' · ')}</div>`];
+  });
+  detail.hidden=!entries.length;
+  list.innerHTML=entries.join('');
+}
+
+function renderFlexCheckin(ep=null){
   const box=document.getElementById('flexCheckin');if(!box)return;
   if(!isFlexPlan()){box.classList.remove('show');return;}
   box.classList.add('show');
   ep=ep||userEnergyProfile();
-  const today=todayIndex(),status=flexState?.status?.[today]||null;
-  document.getElementById('flexTrainBtn').classList.toggle('on',status==='train');
-  document.getElementById('flexRestBtn').classList.toggle('on',status==='rest');
+  const today=todayIndex(),di=selDay,status=flexState?.status?.[di]||null;
+  const draft=profileHasDraft(),future=di>today;
+  document.getElementById('flexRecordTitle').textContent=`${shortFlexDate(dateForDay(di))} ${DAYS[di]}${di===today?'（今天）':''} · 运动记录`;
+  ['train','rest'].forEach(kind=>{
+    const button=document.getElementById(kind==='train'?'flexTrainBtn':'flexRestBtn');
+    button.disabled=future||draft;
+    button.classList.toggle('on',status===kind);
+    button.setAttribute('aria-pressed',String(status===kind));
+  });
+  const clear=document.getElementById('flexClearBtn');
+  clear.hidden=!status||future;clear.disabled=draft;
+  setFlexRecordNotice(draft?'现在是试算，请先保存用户设置。':future?'还没到这一天，热量是暂定目标。':status?`已记录：${status==='train'?'有运动':'没运动'}`:'还未记录，可以选「有运动」或「没运动」。',status&&!draft&&!future?'ok':'');
   const confirmed=(flexState?.status||[]).filter(Boolean).length;
-  const remainingDays=Math.max(1,7-(flexState?.locked||[]).filter(Boolean).length);
-  const remaining=Math.max(0,ep.dailyKcal*7-lockedKcal);
-  document.getElementById('flexBudget').textContent=`公式日均 ${Math.round(ep.dailyKcal)} kcal · 本周 ${Math.round(ep.dailyKcal*7)} kcal · 已确认 ${confirmed} 天 · 剩余日均约 ${Math.round(remaining/remainingDays)} kcal`;
+  const budget=Math.round(ep.dailyKcal*7),allocated=dayTargets.reduce((sum,row)=>sum+Math.round(+row.kcal||0),0);
+  document.getElementById('flexBudget').textContent=`本周预算 ${budget} kcal · 已分配 ${allocated} kcal · 已记录 ${confirmed}/7 天${allocated!==budget?'（受每日上下限限制）':''}`;
 }
 
-function setFlexToday(status){
-  if(!validBodyInputs()){alert('请先完整填写年龄、身高和体重');return;}
-  const loaded=loadFlexProfileState(),today=todayIndex();
-  loaded.state.status[today]=status;loaded.state.locked[today]=false;
-  saveFlexProfileState(loaded.store,loaded.state,loaded.key);
+function setFlexRecordNotice(message,tone=''){
+  const el=document.getElementById('flexRecordStatus');
+  el.textContent=message;el.className=`flex-record-status ${tone}`;
+}
+
+function refreshFlexCalendar(){
+  if(!isFlexPlan()||!validBodyInputs()||!flexCalendarDate||flexCalendarDate===dateForDay(todayIndex()))return false;
   applyTrainingPlan(false,true,!profileHasDraft());
+  return true;
+}
+
+function recordFlexDay(di,status){
+  if(!isFlexPlan()||!validBodyInputs()||profileHasDraft()||!['train','rest',null].includes(status))return;
+  if(refreshFlexCalendar()){setFlexRecordNotice('日期刚变更，请确认上方日期后再记录。');return;}
+  const today=todayIndex();
+  if(!Number.isInteger(di)||di<0||di>today)return;
+  const loaded=loadFlexProfileState();
+  if(loaded.state.status[di]===status)return;
+  loaded.state.status[di]=status;
+  loaded.state.statusAt[di]=new Date(Math.max(Date.now(),profileTime(loaded.state.statusAt[di])+1)).toISOString();
+  calculateFlexTargets(loaded.state,userEnergyProfile(),today,di);
+  if(!saveFlexProfileState(loaded.store,true)){
+    setFlexRecordNotice('未能保存这天的记录，请重试。','err');return;
+  }
+  selDay=di;
+  applyTrainingPlan(false,false,false);
+  setFlexRecordNotice(status?`已记录：${status==='train'?'有运动':'没运动'} · 已更新本周热量`:'已撤销记录 · 已更新本周热量','ok');
 }
 
 function updateExcelTargets(){
@@ -1376,7 +1524,7 @@ function applyTrainingPlan(resetMeals=true,selectPlanDay=true,persistFlex=true){
   if(flex){
     if(selectPlanDay)selDay=todayIndex();
     document.getElementById('planSecTitle').textContent='一周灵活热量安排';
-    document.getElementById('planHint').textContent='每天只确认今天训练或休息；基础热量由个人公式计算，过去日锁定，只重算今天和未来。';
+    document.getElementById('planHint').textContent='点下方日期，记录当天有没有运动。系统自动分配本周热量；补记只重算补记当天和今天起的安排。';
     updateFlexTargets(persistFlex);
     if(resetMeals)meals=buildMeals();
     renderWeek();renderDetail();
@@ -1410,23 +1558,34 @@ function applyTrainingPlan(resetMeals=true,selectPlanDay=true,persistFlex=true){
 
 function renderWeek(){
   const start=+document.getElementById('startDay').value;
-  const today=todayIndex();
+  const today=todayIndex(),flex=isFlexPlan();
   const el=document.getElementById('week');el.innerHTML='';
   wT.forEach((type,i)=>{
     const tm=TM[type];
-    const d=document.createElement('div');
+    const d=document.createElement('button');d.type='button';
     d.className=`dc ${tm.c}${i===selDay?' sel':''}`;
-    d.innerHTML=(i===today?'<div class="dc-s">今天</div>':!isFlexPlan()&&i===start?'<div class="dc-s">开始</div>':'')+
-      `<div class="dc-day">${DAYS[i]}</div><div class="dc-lbl ${tm.cls}">${tm.lbl}</div><div class="dc-mode">${dMode[i]}</div><div class="dc-k">${targetForDay(i).kcal}k</div>`;
+    d.setAttribute('aria-pressed',String(i===selDay));
+    const date=flex?`<span class="dc-date">${shortFlexDate(dateForDay(i))}</span>`:'';
+    d.innerHTML=(i===today?'<span class="dc-s">今天</span>':!flex&&i===start?'<span class="dc-s">开始</span>':'')+
+      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k">${targetForDay(i).kcal}k</span>`;
     d.onclick=()=>selectDay(i);
-    if(!isFlexPlan())d.oncontextmenu=e=>{e.preventDefault();cycleType(i);};
+    if(!flex)d.oncontextmenu=e=>{e.preventDefault();cycleType(i);};
     el.appendChild(d);
   });
 }
 function todayIndex(){return(new Date().getDay()+6)%7;}
 function activeTypeOrder(){return currentFormulaMode()==='ding'?DING_TORD:TORD;}
 function cycleType(i){if(isFlexPlan())return;const ord=activeTypeOrder();wT[i]=ord[(ord.indexOf(wT[i])+1+ord.length)%ord.length];updateTargets();renderWeek();renderDetail();}
-function selectDay(i){if(!validBodyInputs())return;selDay=i;renderWeek();document.getElementById('det').style.display='';renderDetail();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function selectDay(i){
+  if(!validBodyInputs())return;
+  if(refreshFlexCalendar())return;
+  selDay=i;
+  renderWeek();
+  document.getElementById('det').style.display='';
+  renderDetail();
+  if(isFlexPlan())renderFlexCheckin();
+  else document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 
 function planPattern(){
   const planKey=document.getElementById('trainingPlan').value||'3';
@@ -3332,7 +3491,7 @@ loadProfileForm();
 renderProfiles();
 const restoredCurrentPlan=restoreCurrentPlanForActiveProfile();
 profileNeedsMeals=!restoredCurrentPlan;
-renderProfilePlan(!restoredCurrentPlan,!!profiles[activeProfile]);
+renderProfilePlan(!restoredCurrentPlan||isFlexPlan(),!!profiles[activeProfile]);
 Object.keys(PROFILE_FORM_FIELDS).forEach(id=>{
   const input=document.getElementById(id);
   input.addEventListener('change',onProfileEdit);
@@ -3340,6 +3499,8 @@ Object.keys(PROFILE_FORM_FIELDS).forEach(id=>{
 });
 planPersistenceReady=true;
 setTimeout(async()=>{await syncCustomFoods(false);syncInitializationReady=true;},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFlexCalendar();});
+window.addEventListener('pageshow',refreshFlexCalendar);
 
 function syncStickyOffset(){
   const header=document.querySelector('.hd');
