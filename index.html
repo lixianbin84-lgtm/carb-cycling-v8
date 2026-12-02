@@ -417,12 +417,14 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .activity-record fieldset{min-width:0;border:0;padding:0}
 #day-overview .journey-controls .journey-btn{width:100%}
 .meal-ttl{gap:5px;flex-wrap:wrap}
+.meal-footer{display:contents}
 .meal-actual{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
 .meal-actual .journey-btn{padding-inline:9px}
 .meal-actual .journey-status{margin:0}
 .food-row{grid-template-columns:8px minmax(44px,1fr) 32px 56px 32px 16px 50px 36px 36px;grid-template-areas:"dot name minus gram plus unit adj raw lock" "remove remove . . . . . . .";gap:5px}
 .food-row .fdot{grid-area:dot}
 .food-row .fname{grid-area:name;text-align:left;min-height:30px;min-width:0}
+.food-row .fname-note{display:none}
 .food-row .gram{grid-area:gram}
 .food-row .step-minus{grid-area:minus}
 .food-row .step-plus{grid-area:plus}
@@ -447,13 +449,6 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .pantry{padding:7px}
   .pantry-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pantry-picked{grid-column:1/-1}
-  .food-row{grid-template-columns:8px 44px minmax(40px,1fr) 44px 44px 44px;grid-template-areas:"dot name name name lock remove" "minus minus gram plus unit adj" ". raw raw raw raw raw"}
-  .food-row .ib,.food-row .step,.food-row .fname,.food-row .gram{height:44px}
-  .food-row .step-minus{width:44px}
-  .food-row .idl{width:44px}
-  .food-row .gram{font-size:16px;width:100%!important;max-width:none!important;min-width:0!important}
-  .food-row .raw-tag{justify-self:start;max-width:100%}
-  .food-row:not(:has(.raw-tag:not([hidden]))){grid-template-areas:"dot name name name lock remove" "minus minus gram plus unit adj"}
   .dc{padding-inline:1px;min-height:52px}
   .week{grid-template-columns:repeat(4,minmax(0,1fr))}
   .dc-date{font-size:10px}
@@ -461,6 +456,31 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .coach-card,.daily-log-card{margin-left:4px;margin-right:4px}
   .journey-fields{gap:5px}
   .full-sync-box{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:430px), (max-width:600px) and (pointer:coarse){
+  .food-row{position:relative;grid-template-columns:44px 56px 44px minmax(0,1fr) 44px 44px;grid-template-areas:"name name name name lock remove" "minus gram plus unit adj adj";gap:4px;padding:5px 6px}
+  .food-row .fdot{position:absolute;grid-area:auto;left:13px;top:23px;width:7px;height:7px;pointer-events:none}
+  .food-row .fname{display:grid;align-content:center;gap:1px;min-width:0;padding:2px 5px 2px 18px;font-size:14px;line-height:1.18}
+  .food-row .fname::after{content:none}
+  .food-row .fname-title,.food-row .fname-note{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .food-row .fname-title::after{content:' ▾';font-size:9px;color:var(--tx3)}
+  .food-row .fname-note{font-size:10px;color:var(--tx2)}
+  .food-row .raw-tag{display:none!important}
+  .food-row .ib,.food-row .step,.food-row .fname,.food-row .gram{height:44px}
+  .food-row .ib{color:var(--tx2)}
+  .food-row .step{font-size:16px}
+  .food-row .idl{width:44px}
+  .food-row .gram{width:100%!important;max-width:none!important;min-width:0!important;padding:3px;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
+  .food-row .adj{justify-self:end;text-align:right}
+  .meal-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-top:5px}
+  .meal-footer .add-row,.meal-footer .meal-actual{margin-top:0}
+  .meal-footer .add-row{flex:none}
+  .meal-footer .btn-add{padding-inline:10px}
+  .meal-footer .meal-actual{min-width:0;justify-content:flex-end}
+  .meal-footer .meal-actual .journey-btn{white-space:nowrap;font-size:12px}
+  .meal-footer .meal-actual .journey-btn:first-child:not(:disabled){color:#0d744f;background:var(--hi-bg);border-color:var(--hi-bd)}
+  .meal-footer .journey-status{flex-basis:100%;text-align:right}
+  .meal-footer .journey-status:empty{display:none}
 }
 @media(max-width:355px){
   .journey-fields{grid-template-columns:minmax(0,1fr)}
@@ -2219,12 +2239,13 @@ function renderDetail(savePlan=false,reuseMeals=false){
     blk.appendChild(fr);
     const ar=document.createElement('div');ar.className='add-row';
     const ab=document.createElement('button');ab.className='btn-add';ab.innerHTML='＋ 添加食物';
-    ab.onclick=()=>openModal(di,mi);ar.appendChild(ab);blk.appendChild(ar);
+    ab.onclick=()=>openModal(di,mi);ar.appendChild(ab);
     const actual=document.createElement('div');actual.className='meal-actual';
     const save=textNode('button','确认这餐实吃'),undo=textNode('button','撤销实吃'),message=textNode('span','');
     save.type=undo.type='button';save.className=undo.className='journey-btn';message.className='journey-status';message.setAttribute('role','status');
     save.onclick=()=>recordActualMeal(di,mi);undo.onclick=()=>recordActualMeal(di,mi,true);
-    actual.append(save,undo,message);blk.appendChild(actual);
+    actual.append(save,undo,message);
+    const footer=document.createElement('div');footer.className='meal-footer';footer.append(ar,actual);blk.appendChild(footer);
     ml.appendChild(blk);
   });
   updateMealActualStatus(di);
@@ -3197,8 +3218,10 @@ function makeFoodRow(di,mi,fi,it){
   const d=DB[it.n]||{cat:'veg',u:'g',raw:''};
   const row=document.createElement('div');row.className='food-row'+(it.lk?' is-locked':'');
   const dot=document.createElement('div');dot.className='fdot';dot.style.background=DOTCOL[d.cat]||'#aaa';
-  const nm=document.createElement('button');nm.type='button';nm.className='fname';nm.textContent=it.n;nm.title='点击更换食物';
-  nm.setAttribute('aria-label','更换 '+it.n);
+  const nm=document.createElement('button');nm.type='button';nm.className='fname';nm.title=d.raw?'点击更换食物 · '+d.raw:'点击更换食物';
+  const name=textNode('span',it.n);name.className='fname-title';nm.append(name);
+  if(d.raw){const note=textNode('span',d.raw);note.className='fname-note';nm.append(note);}
+  nm.setAttribute('aria-label','更换 '+it.n+(d.raw?'，'+d.raw:''));
   nm.onclick=e=>{e.stopPropagation();openPicker(e,di,mi,fi);};
   const gin=document.createElement('input');
   gin.className='gram'+(it.lk?' lk':'');
@@ -3296,7 +3319,7 @@ function openPicker(e,di,mi,fi){
     pk.appendChild(item);
   });
   if(!FN.length){const empty=document.createElement('div');empty.className='p-item';empty.textContent='没有可选的食物，请到食物库添加或恢复。';pk.appendChild(empty);}
-  const rect=e.target.getBoundingClientRect();
+  const rect=e.currentTarget.getBoundingClientRect();
   pk.style.left=Math.min(rect.left,window.innerWidth-170)+'px';
   pk.style.top=Math.min(rect.bottom+2,window.innerHeight-260)+'px';
   pk.classList.add('open');
@@ -3340,7 +3363,7 @@ function deleteFood(di,mi,fi){
     const old=blocks[mi].querySelector('.gap-notice');if(old)old.remove();
     const gp=document.createElement('div');gp.className='gap-notice';
     gp.innerHTML=`<strong>删除缺口：</strong>${lk} kcal · 碳水 ${lc}g · 脂肪 ${lf}g · 蛋白质 ${lp}g<br><span style="opacity:.7">↓ 点击「添加食物」填补</span>`;
-    blocks[mi].insertBefore(gp,blocks[mi].querySelector('.add-row'));
+    blocks[mi].insertBefore(gp,blocks[mi].querySelector('.meal-footer'));
   }
 }
 
