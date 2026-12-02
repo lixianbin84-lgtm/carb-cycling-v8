@@ -412,20 +412,28 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 #view-food #ov .mbtns:has([data-food-page-close]){display:none}
 #week-menu .det{margin-top:0}
 #week-menu .coach-card{margin-bottom:7px}
-.fold-meal{border:1px solid var(--bd);border-radius:12px;background:var(--sur);padding:3px 7px 7px}
-.fold-meal > summary{min-height:44px;padding:7px 2px;cursor:pointer;font-size:14px;font-weight:700}
-.fold-meal .meal-sub{display:block;color:var(--tx2);margin-top:2px}
-.food-row{grid-template-columns:8px minmax(0,1fr) auto 44px 44px;grid-template-areas:"dot name name lock remove" "portion portion portion portion portion";gap:5px}
+.activity-record{margin:0 8px 8px}
+.activity-record .daily-log-card{margin-inline:0}
+.activity-record fieldset{min-width:0;border:0;padding:0}
+#day-overview .journey-controls .journey-btn{width:100%}
+.meal-ttl{gap:5px;flex-wrap:wrap}
+.meal-actual{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.meal-actual .journey-btn{padding-inline:9px}
+.meal-actual .journey-status{margin:0}
+.food-row{grid-template-columns:8px minmax(44px,1fr) 32px 56px 32px 16px 50px 36px 36px;grid-template-areas:"dot name minus gram plus unit adj raw lock" "remove remove . . . . . . .";gap:5px}
 .food-row .fdot{grid-area:dot}
-.food-row .fname{grid-area:name;text-align:left;min-height:44px;font-size:14px;padding:7px;min-width:0}
-.food-row .food-portion{grid-area:portion;display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
-.food-row .food-portion .adj{min-width:0}
-.food-row .food-portion .raw-tag{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.food-row .fname{grid-area:name;text-align:left;min-height:30px;min-width:0}
+.food-row .gram{grid-area:gram}
+.food-row .step-minus{grid-area:minus}
+.food-row .step-plus{grid-area:plus}
+.food-row .gunit{grid-area:unit}
+.food-row .adj{grid-area:adj;min-width:0}
+.food-row .raw-tag{grid-area:raw;display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.food-row .raw-tag[hidden]{display:none!important}
 .food-row .food-lock{grid-area:lock}
 .food-row .idl{grid-area:remove}
-.food-row .ib,.food-row .step{width:44px;height:44px;touch-action:manipulation}
-.food-row .gram{height:44px;font-size:16px}
-.food-row .step{font-size:20px}
+.food-row .ib,.food-row .step{width:100%;height:30px;touch-action:manipulation}
+.food-row .idl{width:36px}
 .meal-actions .btn-auto,.btn-add,.pantry-btn,.ssel,.flex-choice,.today-jump,.prof-use,.daily-log-save,.daily-log-sync,.muscle-chip span,.bpri,.bsec,.food-pick{min-height:44px;touch-action:manipulation}
 .ff input,.ff select,.daily-log-field input,.daily-log-field textarea,.mf input,.mf select,.food-library-filter{font-size:16px;min-height:44px;max-width:100%;min-width:0}
 .macro-sticky{padding:6px 7px}
@@ -439,7 +447,13 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .pantry{padding:7px}
   .pantry-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pantry-picked{grid-column:1/-1}
-  .food-portion .raw-tag{max-width:70px}
+  .food-row{grid-template-columns:8px 44px minmax(40px,1fr) 44px 44px 44px;grid-template-areas:"dot name name name lock remove" "minus minus gram plus unit adj" ". raw raw raw raw raw"}
+  .food-row .ib,.food-row .step,.food-row .fname,.food-row .gram{height:44px}
+  .food-row .step-minus{width:44px}
+  .food-row .idl{width:44px}
+  .food-row .gram{font-size:16px;width:100%!important;max-width:none!important;min-width:0!important}
+  .food-row .raw-tag{justify-self:start;max-width:100%}
+  .food-row:not(:has(.raw-tag:not([hidden]))){grid-template-areas:"dot name name name lock remove" "minus minus gram plus unit adj"}
   .dc{padding-inline:1px;min-height:52px}
   .week{grid-template-columns:repeat(4,minmax(0,1fr))}
   .dc-date{font-size:10px}
@@ -467,7 +481,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 <main id="view-today">
   <div class="inside-tabs" role="group" aria-label="今天的视图">
     <button id="nav-overview" type="button" aria-pressed="true" onclick="showTodayView('overview')">今日概览</button>
-    <button id="nav-week" type="button" aria-pressed="false" onclick="showTodayView('week')">本周与餐单</button>
+    <button id="nav-week" type="button" aria-pressed="false" onclick="showTodayView('week')">运动与饮食</button>
   </div>
   <section class="journey-view" id="day-overview" aria-label="今日概览">
     <section class="journey-box">
@@ -479,23 +493,14 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
       <div class="journey-row"><h2>今天的热量</h2><span class="journey-hint" id="journeyTraining"></span></div>
       <dl class="journey-kpis"><div><dt>目标 kcal</dt><dd id="journeyTarget">—</dd></div><div><dt>已吃 kcal</dt><dd id="journeyEaten">—</dd></div><div><dt id="journeyLeftLabel">还剩 kcal</dt><dd id="journeyLeft">—</dd></div></dl>
       <div class="journey-controls">
-        <button class="journey-btn primary" type="button" onclick="toggleIntakeForm()">＋ 记饮食</button>
-        <button class="journey-btn" type="button" onclick="openDayTraining(todayIndex())">记录训练</button>
+        <button class="journey-btn primary" id="recordActivityFood" type="button" onclick="openActivityFood()">记录运动饮食</button>
       </div>
-      <form id="actualFoodForm" hidden autocomplete="off">
-        <div class="journey-fields"><label>食物<select id="actualFoodName" required></select></label><label>份量（<span id="actualFoodUnit">g</span>）<input id="actualFoodAmount" type="number" min="0.1" max="5000" step="any" inputmode="decimal" required></label></div>
-        <div class="journey-row"><span class="journey-hint" id="actualFoodPreview">—</span><button class="journey-btn primary" type="submit">记为已吃</button></div>
-      </form>
-      <p class="journey-status" id="actualFoodStatus" role="status">计划餐单不计入已吃。</p>
+      <p class="journey-status" id="actualFoodStatus" role="status">在餐单里确认实吃后，这里会更新；计划餐单不会自动计入。</p>
     </section>
-    <details class="journey-fold" id="trainingDisclosure"><summary>热量缺口与训练详情</summary>
-      <div class="journey-controls" id="journeyCheckin"><button class="journey-btn" type="button" onclick="logOverviewExercise('train')">有运动</button><button class="journey-btn" type="button" onclick="logOverviewExercise('rest')">没运动</button><button class="journey-btn" type="button" onclick="logOverviewExercise(null)">撤销</button></div>
-      <div class="daily-log-card" id="dailyLogCard"></div>
-    </details>
+    <section class="journey-box"><div class="journey-row"><h2>估算热量缺口</h2><strong id="journeyGap">—</strong></div><p class="journey-hint" id="journeyGapNote"></p></section>
     <details class="journey-fold"><summary>今日已吃记录</summary><ul class="journey-list" id="actualFoodList"></ul></details>
   </section>
-  <section class="journey-view" id="week-menu" aria-label="本周与餐单" hidden>
-    <details class="journey-fold" id="weekDisclosure"><summary>一周碳水与运动安排</summary>
+  <section class="journey-view" id="week-menu" aria-label="运动与饮食" hidden>
 <div class="sec-head"><div class="sec" id="planSecTitle">一周碳水安排</div><button class="today-jump" onclick="selectDay(todayIndex())">查看今天</button></div>
 <div class="srow">
   <span id="startDayLabel">开始日</span>
@@ -523,7 +528,6 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 </div>
 <div class="week" id="week"></div>
 <button class="journey-btn" id="cycleDayButton" type="button" hidden onclick="cycleType(selDay)">调整所选日的日型</button>
-    </details>
     <div class="det" id="det" style="display:none">
       <div class="day-sticky">
         <div class="dh"><div class="dt" id="d-ttl"></div></div>
@@ -531,7 +535,10 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
         <div class="today-strip" id="todayStrip"></div>
       </div>
       <div class="coach-card" id="coachCard"></div>
-      <button class="journey-btn" type="button" onclick="openDayTraining(selDay)">查看所选日期的训练记录</button>
+      <details class="journey-fold activity-record" id="trainingDisclosure">
+        <summary>热量缺口与训练记录</summary>
+        <div class="daily-log-card" id="dailyLogCard"></div>
+      </details>
       <div class="meals" id="meals"></div>
     </div>
   </section>
@@ -1110,8 +1117,7 @@ function mOf(items){
 }
 function dayM(di){let r={c:0,f:0,p:0,k:0};meals[di].forEach(m=>{const mr=mOf(m);for(let x in r)r[x]+=mr[x];});return r;}
 
-let appPage='today',todayView='overview',shownTrainingDay=null;
-const openedMeals=new Map();
+let appPage='today',todayView='overview';
 const byId=id=>document.getElementById(id);
 
 function showAppPage(page,scroll=true){
@@ -1142,19 +1148,13 @@ function showTodayView(view,scroll=true){
   byId('week-menu').hidden=view!=='week';
   byId('nav-overview').setAttribute('aria-pressed',String(view==='overview'));
   byId('nav-week').setAttribute('aria-pressed',String(view==='week'));
-  if(view==='overview'){
-    shownTrainingDay=todayIndex();
-    renderDailyLogCard(shownTrainingDay);
-    renderJourney();
-  }
+  if(view==='overview')renderJourney();
   if(scroll)window.scrollTo(0,0);
 }
 
-function openDayTraining(di){
-  showAppPage('today',false);showTodayView('overview',false);
-  shownTrainingDay=di;renderDailyLogCard(di);
-  byId('trainingDisclosure').open=true;
-  byId('trainingDisclosure').scrollIntoView({block:'start'});
+function openActivityFood(){
+  showTodayView('week');selectDay(todayIndex());
+  window.scrollTo(0,0);
 }
 function toggleSetup(){
   showAppPage('personal',false);
@@ -1249,11 +1249,72 @@ function renderWeightJournal(){
 function foodIntakeRows(date){
   return journeyPerson().food.filter(r=>r&&r.date===date&&typeof r.id==='string'&&typeof r.name==='string'&&Number.isFinite(r.kcal)&&r.kcal>=0);
 }
+function actualMealSnapshots(date){
+  const entries=readJourney()?.confirmedMeals?.['p'+activeProfile]?.[date];
+  if(!entries)return [];
+  return [0,1,2,3].map(mi=>{
+    const items=entries[mi];
+    if(!Array.isArray(items)||!items.length||!items.every(r=>r&&typeof r.name==='string'&&Number.isFinite(r.kcal)&&r.kcal>=0))return null;
+    return {mi,items,kcal:items.reduce((sum,r)=>sum+r.kcal,0)};
+  }).filter(Boolean);
+}
+function writeActualMeal(date,mi,items){
+  try{
+    const doc=readJourney();
+    if(!doc)return false;
+    const root=doc.confirmedMeals??{},key='p'+activeProfile,history=root[key]??{};
+    const day={...history[date]};
+    if(items)day[mi]=items;
+    else delete day[mi];
+    doc.confirmedMeals={...root,[key]:{...history,[date]:day}};
+    const value=JSON.stringify(doc);
+    localStorage.setItem(JOURNEY_KEY,value);
+    return localStorage.getItem(JOURNEY_KEY)===value;
+  }catch(e){return false;}
+}
+function updateMealActualStatus(di){
+  const confirmed=actualMealSnapshots(dateForDay(di)),eligible=dateForDay(di)<=dateNow();
+  for(const box of byId('meals').querySelectorAll('.meal-actual')){
+    const mi=Number(box.closest('[data-meal]').dataset.meal);
+    const logged=confirmed.find(r=>r.mi===mi);
+    const [save,undo]=box.querySelectorAll('button');
+    save.textContent=logged?'更新实吃':'确认这餐实吃';
+    save.disabled=!eligible||!meals[di]?.[mi]?.some(r=>r.g>0&&DB[r.n]);
+    undo.hidden=!logged||!eligible;
+    box.querySelector('[role="status"]').textContent=logged?'已记录 '+Math.round(logged.kcal)+' kcal':eligible?'':'未来日期不能记录实吃';
+  }
+}
+function recordActualMeal(di,mi,undo=false){
+  if(di!==selDay||di>todayIndex()||!Number.isInteger(mi)||mi<0||mi>3||!validBodyInputs())return;
+  const date=dateForDay(di),status=byId('meals').querySelector(`.meal-block[data-meal="${mi}"] .meal-actual [role="status"]`);
+  if(!validJournalDate(date)||!status)return;
+  if(date!==byId('meals').dataset.date){renderDetail();return;}
+  const items=meals[di][mi].filter(r=>r.g>0&&DB[r.n]).map(r=>({
+    name:r.n,amount:r.g,unit:DB[r.n].u||'g',kcal:itemMacro(r).k
+  }));
+  if(!undo&&!items.length){status.textContent='先填写这餐的实际份量。';return;}
+  if(!undo&&!actualMealSnapshots(date).length&&foodIntakeRows(date).length&&
+     !confirm('这天已有旧版逐项饮食记录。改用按餐记录后，旧记录仍保留，但不叠加到新的实吃总量。继续吗？'))return;
+  if(!writeActualMeal(date,mi,undo?null:items)){
+    status.textContent='没有保存成功，请重试。';return;
+  }
+  updateMealActualStatus(di);updateDailyLogPreview(di);renderJourney();
+  if(undo)status.textContent='已撤销这餐的实吃记录。';
+  else if(sheetIntake(di).manual)status.textContent+=' · 这天的总量仍以手填热量为准';
+}
 function sheetIntake(di,manual){
   const n=manual===undefined?dailyLogForDisplay(di)?.intakeKcal:manual;
   if(n!==null&&n!==undefined&&n!==''&&Number.isFinite(+n))return {k:Math.min(10000,Math.max(0,Math.round(+n))),manual:true};
-  const rows=foodIntakeRows(dateForDay(di));
+  const date=dateForDay(di),snapshots=actualMealSnapshots(date);
+  const rows=snapshots.length?snapshots:foodIntakeRows(date);
   return {k:rows.length?Math.round(rows.reduce((sum,r)=>sum+r.kcal,0)):null,manual:false};
+}
+function dailyGap(di,intake,value=dailyLogForDisplay(di)?.exerciseKcal){
+  const rest=isFlexPlan()&&flexState?.status?.[di]==='rest';
+  const exercise=rest?0:Math.min(5000,Math.max(0,Math.round(+value||0)));
+  const maintenance=validBodyInputs()?Math.round(userEnergyProfile().tdee||0):null;
+  const output=maintenance===null?null:maintenance+exercise;
+  return {exercise,maintenance,output,gap:intake===null||output===null?null:output-intake};
 }
 function renderJourney(manual){
   const records=visibleWeights(),recent=records.filter(r=>r.date>=shiftJournalDay(dateNow(),-6));
@@ -1273,59 +1334,24 @@ function renderJourney(manual){
   byId('journeyLeftLabel').textContent=left<0?'超出 kcal':'还剩 kcal';
   const check=isFlexPlan()?flexState?.status?.[di]:null;
   byId('journeyTraining').textContent=!validBodyInputs()?'请完成个人设置':profileHasDraft()?'热量为试算 · 设置未保存':check==='train'?'已记 · 有运动':check==='rest'?'已记 · 没运动':isFlexPlan()?'运动待确认':'按固定计划';
-  const rows=foodIntakeRows(dateNow());
-  const list=rows.map(r=>{
-    const li=document.createElement('li'),btn=textNode('button','撤销');
-    btn.className='journey-btn';btn.type='button';btn.setAttribute('aria-label','撤销 '+r.name+' 的这笔记录');btn.onclick=()=>removeActualFood(r.id,r.date);
-    li.append(textNode('span',r.name+' '+r.amount+' '+r.unit),textNode('strong',fmt(Math.round(r.kcal))+' kcal'),btn);return li;
+  const {gap,maintenance,exercise}=dailyGap(di,actual.k);
+  byId('journeyGap').textContent=gap===null?'—':(gap<0?'盈余 ':'缺口 ')+fmt(Math.abs(gap))+' kcal';
+  byId('journeyGapNote').textContent=gap===null?(maintenance===null?'请先完成个人设置。':'还没有实吃记录，暂不估算。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 实吃 ${actual.k} kcal`;
+  const rows=foodIntakeRows(dateNow()),snapshots=actualMealSnapshots(dateNow());
+  const list=snapshots.map(r=>{
+    const li=document.createElement('li');
+    li.append(textNode('span',MICONS[r.mi]+' · '+r.items.map(x=>x.name+' '+x.amount+x.unit).join('、')),textNode('strong',fmt(Math.round(r.kcal))+' kcal'));return li;
   });
+  if(rows.length){
+    if(snapshots.length)list.push(textNode('li','以下为旧版记录，已保留但不与按餐记录重复计入。'));
+    for(const r of rows){
+      const li=document.createElement('li');
+      li.append(textNode('span',r.name+' '+r.amount+' '+r.unit),textNode('strong',fmt(Math.round(r.kcal))+' kcal'));list.push(li);
+    }
+  }
   if(actual.manual)list.unshift(textNode('li','已吃总量以详情里的手填热量为准，不叠加这些食物。'));
   else if(!list.length)list.push(textNode('li','今天还未记录已吃食物。'));
   byId('actualFoodList').replaceChildren(...list);
-}
-function logOverviewExercise(status){
-  const di=shownTrainingDay??todayIndex();
-  recordFlexDay(di,status);
-  renderJourney();
-  if(byId('dailyLogStatus'))byId('dailyLogStatus').textContent=byId('flexRecordStatus').textContent;
-}
-function toggleIntakeForm(initialName=''){
-  const f=byId('actualFoodForm');
-  f.hidden=initialName?false:!f.hidden;
-  if(f.hidden)return;
-  const select=byId('actualFoodName'),previous=initialName||select.value;
-  select.replaceChildren(...FN.filter(isAvailableFood).map(n=>{
-    const op=textNode('option',n);op.value=n;return op;
-  }));
-  if(isAvailableFood(previous))select.value=previous;
-  updateIntakePreview(true);
-}
-function actualFoodValues(){
-  const name=byId('actualFoodName').value,amount=byId('actualFoodAmount').valueAsNumber;
-  const food=isAvailableFood(name)?DB[name]:null;
-  const unit=food?.u||'g';
-  const kcal=food&&Number.isFinite(amount)&&amount>0&&amount<=5000?Number(food.k)*amountBase({n:name,g:amount})/100:null;
-  return{name,amount,unit,kcal,food};
-}
-function updateIntakePreview(reset=false){
-  if(reset){
-    const name=byId('actualFoodName').value;
-    byId('actualFoodAmount').value=DB[name]?.unitG?1:100;
-  }
-  const r=actualFoodValues();
-  byId('actualFoodUnit').textContent=r.unit;
-  byId('actualFoodPreview').textContent=Number.isFinite(r.kcal)?'约 '+Math.round(r.kcal)+' kcal':'—';
-}
-function saveActualFood(event){
-  event.preventDefault();
-  const r=actualFoodValues();
-  if(!r.food||!Number.isFinite(r.kcal)||r.kcal<0){showJourneyStatus('actualFoodStatus','请填写有效食物与份量。',true);return;}
-  const entry={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),date:dateNow(),name:r.name,amount:r.amount,unit:r.unit,kcal:r.kcal};
-  if(!updateJourney(row=>({...row,food:[...row.food,entry]}))){showJourneyStatus('actualFoodStatus','没有保存成功，请重试。',true);return;}
-  byId('actualFoodForm').hidden=true;
-  showJourneyStatus('actualFoodStatus','已记为实吃 · '+r.name+' '+r.amount+' '+r.unit+'。');
-  renderJourney();
-  updateDailyLogPreview(shownTrainingDay??todayIndex());
 }
 function removeActualFood(id,date){
   if(date!==dateNow())return;
@@ -1333,7 +1359,7 @@ function removeActualFood(id,date){
     showJourneyStatus('actualFoodStatus','没有撤销成功，请重试。',true);return;
   }
   showJourneyStatus('actualFoodStatus','已撤销该笔实吃记录，计划餐单不变。');
-  renderJourney();updateDailyLogPreview(shownTrainingDay??todayIndex());
+  renderDailyLogCard(selDay);renderJourney();
 }
 
 function defaultProfiles(){
@@ -1505,9 +1531,7 @@ function useProfile(i){
   loadProfileForm(profileDrafts.get(i));
   chooseWeightDay('today');
   renderWeightJournal();
-  byId('actualFoodForm').hidden=true;
-  showJourneyStatus('actualFoodStatus','计划餐单不计入已吃。');
-  shownTrainingDay=todayIndex();
+  showJourneyStatus('actualFoodStatus','在餐单里确认实吃后，这里会更新；计划餐单不会自动计入。');
   renderProfiles();
   pantryFoods=Array.from({length:7},()=>[]);
   const restored=restoreCurrentPlanForActiveProfile();
@@ -1547,7 +1571,7 @@ function renderProfilePlan(selectPlanDay=false,persistFlex=false){
   byId('cycleDayButton').hidden=!valid||isFlexPlan();
   if(!valid){
     document.getElementById('flexCheckin').classList.remove('show');
-    renderDailyLogCard(shownTrainingDay??todayIndex());renderJourney();
+    renderDailyLogCard(selDay);renderJourney();
     return;
   }
   applyTrainingPlan(profileNeedsMeals,selectPlanDay||profileNeedsMeals,persistFlex);
@@ -2041,18 +2065,13 @@ function renderDailyLogCard(di){
   const box=document.getElementById('dailyLogCard');if(!box)return;
   const log=dailyLogForDisplay(di)||{};
   box.dataset.day=di;
-  byId('journeyCheckin').hidden=!isFlexPlan();
-  const check=flexState?.status?.[di]||null;
-  byId('journeyCheckin').querySelectorAll('button').forEach((btn,i)=>{
-    btn.disabled=di>todayIndex()||profileHasDraft()||!validBodyInputs()||(i===2&&!check);
-    btn.setAttribute('aria-pressed',String(i<2&&check===['train','rest'][i]));
-  });
+  const future=di>todayIndex(),rest=isFlexPlan()&&flexState?.status?.[di]==='rest';
   const selected=new Set(Array.isArray(log.muscleGroups)?log.muscleGroups:[]);
   const manualIntake=log.intakeKcal===null||log.intakeKcal===undefined?'':Math.round(+log.intakeKcal||0);
   box.innerHTML=`
     <div class="daily-log-head">
       <div><div class="daily-log-title">${di===todayIndex()?'今日':'当日'}热量缺口与训练记录</div><div class="daily-log-date">${dateForDay(di)} · ${escapeHtml(currentProfile().name)}</div></div>
-      <button class="daily-log-sync" type="button" onclick="syncDailyLogCard(${di})">☁️ 同步记录</button>
+      <button class="daily-log-sync" type="button" onclick="syncDailyLogCard(${di})" ${future?'disabled':''}>☁️ 同步记录</button>
     </div>
     <div class="daily-log-metrics">
       <div class="daily-log-metric"><strong id="logIntakeMetric">—</strong><span>实际摄入 kcal</span></div>
@@ -2061,15 +2080,31 @@ function renderDailyLogCard(di){
       <div class="daily-log-metric result" id="logResultMetric"><strong>—</strong><span>热量缺口</span></div>
     </div>
     <div class="daily-log-formula" id="dailyLogFormula">正在计算…</div>
+    <fieldset ${future?'disabled':''}>
     <div class="daily-log-fields">
-      <div class="daily-log-field"><label for="logIntakeInput">实际吃了多少 kcal</label><input id="logIntakeInput" type="number" min="0" max="10000" inputmode="numeric" placeholder="可手填总量" value="${manualIntake}" oninput="updateDailyLogPreview(${di});scheduleDailyLogSave(${di})"><div class="daily-log-hint">手填总量优先；留空使用已记录的食物，计划不计为已吃。</div></div>
-      <div class="daily-log-field"><label for="logExerciseInput">运动消耗 kcal</label><input id="logExerciseInput" type="number" min="0" max="5000" inputmode="numeric" placeholder="例如 320" value="${Math.round(+log.exerciseKcal||0)||''}" oninput="updateDailyLogPreview(${di});scheduleDailyLogSave(${di})"><div class="daily-log-hint">填写手表或器械给出的估算值</div></div>
+      <div class="daily-log-field"><label for="logExerciseInput">运动消耗 kcal</label><input id="logExerciseInput" type="number" min="0" max="5000" inputmode="numeric" placeholder="例如 320" value="${Math.round(+log.exerciseKcal||0)||''}" ${rest?'disabled':''} oninput="updateDailyLogPreview(${di});scheduleDailyLogSave(${di})"><div class="daily-log-hint">${rest?'已记为休息，运动消耗不计入当天。':'填写手表或器械给出的估算值'}</div></div>
       <div class="daily-log-field"><label for="logDurationInput">训练时长 分钟</label><input id="logDurationInput" type="number" min="0" max="1440" inputmode="numeric" placeholder="例如 60" value="${Math.round(+log.durationMin||0)||''}" oninput="scheduleDailyLogSave(${di})"><div class="daily-log-hint">只做记录，不额外重复算热量</div></div>
       <div class="daily-log-field note"><label for="logNoteInput">训练备注</label><textarea id="logNoteInput" maxlength="160" placeholder="例如：卧推 4×8、肩推 3×10，状态不错" oninput="scheduleDailyLogSave(${di})">${escapeHtml(log.note||'')}</textarea></div>
     </div>
     <div class="muscle-label">练了什么（可多选）</div>
     <div class="muscle-chips">${MUSCLE_GROUPS.map(name=>`<label class="muscle-chip"><input type="checkbox" value="${name}" ${selected.has(name)?'checked':''} onchange="scheduleDailyLogSave(${di})"><span>${name}</span></label>`).join('')}</div>
-    <div class="daily-log-foot"><div class="daily-log-status" id="dailyLogStatus">${escapeHtml(dailyLogSyncMessage)} · 修改后自动保存</div><button class="daily-log-save" type="button" onclick="saveDailyLogFromForm(${di},true)">保存当天记录</button></div>`;
+    <details id="manualIntakeDetails" ${manualIntake!==''?'open':''}><summary>手填热量总量（可选）</summary>
+      <div class="daily-log-field"><label for="logIntakeInput">手填实吃总量 kcal</label><input id="logIntakeInput" type="number" min="0" max="10000" inputmode="numeric" placeholder="日常留空" value="${manualIntake}" oninput="updateDailyLogPreview(${di});scheduleDailyLogSave(${di})"><div class="daily-log-hint">从餐单确认实吃后不必再填。留空使用餐单里确认的实吃；手填值会覆盖这一天的实吃总量，不叠加。</div></div>
+    </details>
+    <div class="daily-log-foot"><div class="daily-log-status" id="dailyLogStatus">${future?'未来日期不能记录。':escapeHtml(dailyLogSyncMessage)+' · 修改后自动保存'}</div><button class="daily-log-save" type="button" onclick="saveDailyLogFromForm(${di},true)">保存当天记录</button></div>
+    </fieldset>`;
+  if(di===todayIndex()){
+    const legacy=foodIntakeRows(dateForDay(di));
+    if(legacy.length){
+      const list=textNode('ul','');list.className='journey-list';
+      for(const r of legacy){
+        const li=textNode('li',''),remove=textNode('button','撤销');
+        remove.type='button';remove.className='journey-btn';remove.onclick=()=>removeActualFood(r.id,r.date);
+        li.append(textNode('span',r.name+' '+r.amount+r.unit),remove);list.append(li);
+      }
+      const disclosure=textNode('details','');disclosure.append(textNode('summary','管理旧版逐项饮食记录'),list);box.append(disclosure);
+    }
+  }
   updateDailyLogPreview(di);
 }
 function dailyLogFormValues(di){
@@ -2089,9 +2124,7 @@ function updateDailyLogPreview(di){
   const intakeEl=document.getElementById('logIntakeInput'),exerciseEl=document.getElementById('logExerciseInput');
   if(!intakeEl||!exerciseEl||Number(byId('dailyLogCard').dataset.day)!==di)return;
   const raw=intakeEl.value,intake=sheetIntake(di,raw).k;
-  const exercise=Math.min(5000,Math.max(0,Math.round(+exerciseEl.value||0)));
-  const maintenance=validBodyInputs()?Math.round(userEnergyProfile().tdee||0):null;
-  const output=maintenance===null?null:maintenance+exercise,gap=intake===null||output===null?null:output-intake;
+  const {exercise,maintenance,output,gap}=dailyGap(di,intake,exerciseEl.value);
   document.getElementById('logIntakeMetric').textContent=intake??'—';
   document.getElementById('logExerciseMetric').textContent=Math.round(exercise);
   document.getElementById('logOutputMetric').textContent=output??'—';
@@ -2120,9 +2153,11 @@ function commitTrainingRow(row,notify=false){
   renderJourney();return true;
 }
 function saveDailyLogFromForm(di,notify=false){
+  if(di>todayIndex()||di!==Number(byId('dailyLogCard').dataset.day))return false;
   return commitTrainingRow(dailyLogFormValues(di),notify);
 }
 function scheduleDailyLogSave(di){
+  if(di>todayIndex()||di!==Number(byId('dailyLogCard').dataset.day))return;
   const row=dailyLogFormValues(di),id=dailyLogId(row);
   clearTimeout(pendingTrainingRows.get(id)?.timer);
   pendingTrainingRows.set(id,{row,timer:setTimeout(()=>commitTrainingRow(row),450)});
@@ -2143,11 +2178,11 @@ function renderDetail(savePlan=false,reuseMeals=false){
   document.getElementById('d-bs').innerHTML=
     badge('碳',dm.c,t.carb,'g',isDing)+badge('脂',dm.f,t.fat,'g',isDing)+badge('蛋',dm.p,t.prot,'g',isDing)+badge('热',dm.k,t.kcal,'k');
   renderCoachCard(di,t);
-  if(!reuseMeals)renderDailyLogCard(shownTrainingDay??todayIndex());
+  if(!reuseMeals)renderDailyLogCard(di);
   renderJourney();
   const ml=document.getElementById('meals');
   if(reuseMeals&&ml.dataset.day===String(di)){
-    const blocks=[...ml.querySelectorAll('.fold-meal')];
+    const blocks=[...ml.querySelectorAll('.meal-block')];
     const same=blocks.length===meals[di].length&&blocks.every((b,i)=>b.querySelectorAll('.food-row').length===meals[di][i].length);
     if(same){
       blocks.forEach((blk,mi)=>{
@@ -2160,10 +2195,11 @@ function renderDetail(savePlan=false,reuseMeals=false){
           adj.textContent=sug.text;adj.title=sug.title||'';adj.className='adj '+(sug.dir||'');
         });
       });
+      updateMealActualStatus(di);
       if(savePlan)saveCurrentPlanNow();return;
     }
   }
-  ml.dataset.day=di;ml.innerHTML='';
+  ml.dataset.day=di;ml.dataset.date=dateForDay(di);ml.innerHTML='';
   const pantry=document.createElement('div');pantry.className='pantry';
   const picked=(pantryFoods[di]||[]).filter(isAvailableFood);
   const chips=picked.length?picked.map(n=>`<span class="food-chip">${escapeHtml(n)}</span>`).join(''):'<span class="pantry-empty">还没选择今天可用的食物</span>';
@@ -2174,11 +2210,8 @@ function renderDetail(savePlan=false,reuseMeals=false){
   ml.appendChild(pantry);
   meals[di].forEach((items,mi)=>{
     const mm=mOf(items);
-    const blk=document.createElement('details');blk.className='fold-meal';blk.dataset.meal=mi;
-    const key=activeProfile+':'+di+':'+mi;
-    blk.open=openedMeals.get(key)??(mi===3);
-    blk.addEventListener('toggle',()=>{if(blk.isConnected)openedMeals.set(key,blk.open);});
-    const th=document.createElement('summary');
+    const blk=document.createElement('section');blk.className='meal-block';blk.dataset.meal=mi;
+    const th=document.createElement('h2');th.className='meal-ttl';
     th.innerHTML=`<span>${MICONS[mi]}</span><span class="meal-sub">${mm.k} kcal · 碳${mm.c}g 脂${mm.f}g 蛋${mm.p}g</span>`;
     blk.appendChild(th);
     const fr=document.createElement('div');fr.className='food-rows';
@@ -2187,8 +2220,14 @@ function renderDetail(savePlan=false,reuseMeals=false){
     const ar=document.createElement('div');ar.className='add-row';
     const ab=document.createElement('button');ab.className='btn-add';ab.innerHTML='＋ 添加食物';
     ab.onclick=()=>openModal(di,mi);ar.appendChild(ab);blk.appendChild(ar);
+    const actual=document.createElement('div');actual.className='meal-actual';
+    const save=textNode('button','确认这餐实吃'),undo=textNode('button','撤销实吃'),message=textNode('span','');
+    save.type=undo.type='button';save.className=undo.className='journey-btn';message.className='journey-status';message.setAttribute('role','status');
+    save.onclick=()=>recordActualMeal(di,mi);undo.onclick=()=>recordActualMeal(di,mi,true);
+    actual.append(save,undo,message);blk.appendChild(actual);
     ml.appendChild(blk);
   });
+  updateMealActualStatus(di);
   if(savePlan)saveCurrentPlanNow();
 }
 
@@ -3168,10 +3207,10 @@ function makeFoodRow(di,mi,fi,it){
   gin.setAttribute('aria-label',it.n+' 份量（'+(d.u||'g')+'）');
   gin.onclick=e=>e.stopPropagation();
   gin.onchange=()=>onGramChange(di,mi,fi,parseInt(gin.value)||0);
-  const minus=document.createElement('button');minus.className='step';minus.type='button';minus.textContent='−';minus.title='减少 5';
+  const minus=document.createElement('button');minus.className='step step-minus';minus.type='button';minus.textContent='−';minus.title='减少 5';
   minus.setAttribute('aria-label','减少 '+it.n+' 份量');
   minus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,-5);};
-  const plus=document.createElement('button');plus.className='step';plus.type='button';plus.textContent='+';plus.title='增加 5';
+  const plus=document.createElement('button');plus.className='step step-plus';plus.type='button';plus.textContent='+';plus.title='增加 5';
   plus.setAttribute('aria-label','增加 '+it.n+' 份量');
   plus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,5);};
   if(it.lk){minus.disabled=true;plus.disabled=true;gin.title='解锁后可修改克重';}
@@ -3181,15 +3220,14 @@ function makeFoodRow(di,mi,fi,it){
   adj.className='adj '+(sug.dir||'');
   adj.textContent=sug.text;
   adj.title=sug.title||'';
-  const rawTag=document.createElement('span');rawTag.className='raw-tag';rawTag.textContent=d.raw||'';rawTag.style.display=d.raw?'':'none';
+  const rawTag=document.createElement('span');rawTag.className='raw-tag';rawTag.textContent=d.raw||'';rawTag.title=d.raw||'';rawTag.hidden=!d.raw;
   const lb=document.createElement('button');lb.type='button';lb.className='ib food-lock'+(it.lk?' ilk':'');lb.textContent=it.lk?'🔒':'🔓';lb.title=it.lk?'解锁':'锁定克重';
   lb.setAttribute('aria-label',(it.lk?'解锁 ':'锁定 ')+it.n);lb.setAttribute('aria-pressed',String(!!it.lk));
   lb.onclick=e=>{e.stopPropagation();meals[di][mi][fi].lk=it.lk?0:1;renderDetail(true);};
   const db=document.createElement('button');db.className='ib idl';db.textContent='✕';db.title='删除';
   db.type='button';db.setAttribute('aria-label','从这餐删除 '+it.n);
   db.onclick=e=>{e.stopPropagation();deleteFood(di,mi,fi);};
-  const portion=document.createElement('div');portion.className='food-portion';portion.append(minus,gin,plus,unit,adj,rawTag);
-  row.append(dot,nm,lb,db,portion);
+  row.append(dot,nm,minus,gin,plus,unit,adj,rawTag,lb,db);
   return row;
 }
 
@@ -3297,9 +3335,8 @@ function deleteFood(di,mi,fi){
   const removed=itemMacro(rm);
   const lk=Math.round(removed.k),lc=Math.round(removed.c),lf=Math.round(removed.f),lp=Math.round(removed.p);
   renderDetail(true);
-  const blocks=document.getElementById('meals').querySelectorAll('.fold-meal');
+  const blocks=document.getElementById('meals').querySelectorAll('.meal-block');
   if(blocks[mi]){
-    blocks[mi].open=true;
     const old=blocks[mi].querySelector('.gap-notice');if(old)old.remove();
     const gp=document.createElement('div');gp.className='gap-notice';
     gp.innerHTML=`<strong>删除缺口：</strong>${lk} kcal · 碳水 ${lc}g · 脂肪 ${lf}g · 蛋白质 ${lp}g<br><span style="opacity:.7">↓ 点击「添加食物」填补</span>`;
@@ -3941,11 +3978,8 @@ Object.keys(PROFILE_FORM_FIELDS).forEach(id=>{
 });
 byId('weightJournalDate').addEventListener('change',updateWeightDraft);
 byId('weightJournalForm').addEventListener('submit',saveWeightJournal);
-byId('actualFoodName').addEventListener('change',()=>updateIntakePreview(true));
-byId('actualFoodAmount').addEventListener('input',()=>updateIntakePreview());
-byId('actualFoodForm').addEventListener('submit',saveActualFood);
 window.addEventListener('storage',e=>{
-  if(e.key===JOURNEY_KEY){renderWeightJournal();renderJourney();updateDailyLogPreview(shownTrainingDay??todayIndex());}
+  if(e.key===JOURNEY_KEY){renderWeightJournal();renderJourney();updateDailyLogPreview(selDay);updateMealActualStatus(selDay);}
 });
 window.addEventListener('pagehide',()=>{
   for(const {row,timer} of [...pendingTrainingRows.values()])if(timer!==null)commitTrainingRow(row);
@@ -3954,8 +3988,8 @@ planPersistenceReady=true;
 setTimeout(async()=>{await syncCustomFoods(false);syncInitializationReady=true;},500);
 function refreshTodayOnResume(){
   if(refreshFlexCalendar()||byId('weightJournalDate').max!==dateNow()){
-    shownTrainingDay=todayIndex();chooseWeightDay('today');
-    renderDailyLogCard(shownTrainingDay);renderWeightJournal();renderJourney();
+    chooseWeightDay('today');
+    renderDailyLogCard(selDay);renderWeightJournal();renderJourney();updateMealActualStatus(selDay);
   }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTodayOnResume();});
