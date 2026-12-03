@@ -105,15 +105,18 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .dh{padding:11px 14px 6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-radius:18px 18px 0 0;}
 .dt{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 .macro-sticky{padding:9px 14px;border-bottom:1px solid var(--bd);}
-.dbs{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;}
+.dbs{display:grid;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;overflow-x:auto;}
 .today-strip{padding:0 14px 9px;text-align:center;font-size:11px;color:var(--tx2);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--bd);}
-.mb{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:500;border:1.5px solid transparent;}
+.mb{display:flex;align-items:baseline;justify-content:center;gap:2px;font-size:11px;padding:3px 5px;border-radius:999px;font-weight:500;border:1.5px solid transparent;}
 .mb-ok  {background:#e6f7f1;color:#0d7a54;border-color:#8ed4b8;}
 .mb-warn{background:#fff8e6;color:#8a6000;border-color:#e8c840;}
 .mb-over{background:#fdeee9;color:#c0300a;border-color:#f0a898;}
 .mb-ref {background:#f3f3f1;color:#686864;border-color:#d8d8d4;}
 .mb sub{font-size:9px;opacity:.7;font-weight:400;}
 .mb-cmp{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.mb-label{margin-inline-end:2px}
+.mb-delta{margin-inline-start:3px}
+.meal-balance-hint{margin:0;padding:4px 10px;text-align:center;font-size:11px;color:var(--tx2)}
 .meal-actions{display:flex;gap:5px;flex-wrap:wrap;}
 .btn-auto{height:28px;padding:4px 10px;border:1px solid var(--hi-bd);border-radius:999px;background:var(--hi-bg);color:var(--acc);font-size:12px;font-weight:700;cursor:pointer;}
 .btn-auto:hover{border-color:var(--acc);}
@@ -420,6 +423,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 #view-food #ov{position:static;inset:auto;background:none;z-index:auto;display:block}
 #view-food #ov .modal{width:100%;max-width:none;max-height:none;overflow:visible;border:1px solid var(--bd);padding:12px;border-radius:15px}
 #view-food #ov .mbtns:has([data-food-page-close]){display:none}
+#week-menu{grid-template-columns:minmax(0,1fr)}
 #week-menu .det{margin-top:0}
 #week-menu .coach-card{margin-bottom:7px}
 .activity-record{margin:0 8px 8px}
@@ -550,9 +554,11 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .energy-guard{margin:0 0 8px;color:var(--tx2);font-size:12px;line-height:1.5}
 .energy-guard[hidden]{display:none}
 @media(max-width:430px){
-  .dbs{gap:4px}
-  .dbs .mb{padding-inline:4px}
-  .dbs .mb-cmp{display:block;line-height:1.2;vertical-align:baseline}
+  .macro-sticky{padding-inline:4px}
+  .dbs{gap:2px}
+  .dbs .mb{gap:1px;padding-inline:1px;border-width:1px;font-size:clamp(10px,2.8vw,12px)}
+  .dbs .mb-cmp{font-size:clamp(8px,2.2vw,10px);vertical-align:baseline}
+  .mb-label,.mb-delta{margin-inline:1px}
 }
 .det .btn-auto:disabled,.det .pantry-btn:disabled{opacity:.55;cursor:not-allowed}
 </style>
@@ -625,6 +631,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
         <div class="dh"><div class="dt" id="d-ttl"></div></div>
         <div class="macro-sticky"><div class="dbs" id="d-bs"></div></div>
         <div class="today-strip" id="todayStrip"></div>
+        <p class="meal-balance-hint" id="mealBalanceHint" role="status" hidden></p>
       </div>
       <div class="coach-card" id="coachCard"></div>
       <details class="journey-fold activity-record" id="trainingDisclosure" open>
@@ -1773,19 +1780,19 @@ function macroDefaults(ep){
   return{prot,fat,avgCarb,proteinFactor};
 }
 
-// Use the existing day-type weights without creating a reduction target.
-// On a lower-carb day replace the carbohydrate energy with fat; on a
-// higher-carb day keep the baseline fat. Never deduct from this baseline.
+// Fix the energy budget before splitting macros. The high day uses the
+// remaining carbs at the existing fat floor; lower-carb days trade some
+// carbs for the same energy from fat. Protein and weekly energy stay stable.
 function maintenanceMealReference(ep=userEnergyProfile(),di=null){
   const base=macroDefaults({...ep,goal:'maintain',dailyKcal:ep.tdee});
   const fits=base.prot*4+base.fat*9<=ep.tdee;
-  const weights=isFlexPlan()?{train:1.1,rest:.9,pending:1}:
-    currentFormulaMode()==='ding'?{train:1.15,rest:.85}:{high:1.2,mid:1,low:.8};
+  const weights=isFlexPlan()?{train:1,rest:.9,pending:.95}:
+    currentFormulaMode()==='ding'?{train:1,rest:.85}:{high:1,mid:.9,low:.8};
   const weight=Number.isInteger(di)?(weights[wT[di]]??1):1;
   const carb=base.avgCarb*weight;
   const fat=base.fat+Math.max(0,(base.avgCarb-carb)*4/9);
   return{
-    kcal:Math.round(fits?Math.max(ep.tdee,carb*4+fat*9+base.prot*4):ep.tdee),
+    kcal:Math.round(ep.tdee),
     carb:fits?Math.round(carb):null,
     fat:fits?Math.round(fat):null,
     prot:fits?Math.round(base.prot):null,
@@ -1803,7 +1810,7 @@ function dayIntakeAdvice(di,ep=null){
 
 function canPlanWith(target){
   return Number.isFinite(target?.kcal)&&target.kcal>0&&
-    (currentFormulaMode()==='ding'||[target.carb,target.fat,target.prot].every(Number.isFinite));
+    [target.carb,target.fat,target.prot].every(Number.isFinite);
 }
 
 function showEnergyStats(ep,highKcal,lowKcal){
@@ -2531,27 +2538,27 @@ function syncDailyLogCard(di){
   if(!pendingTrainingRows.has(trainingDayKey(di))||saveDailyLogFromForm(di,false))syncCustomFoods(true);
 }
 
-function renderDetail(savePlan=false,reuseMeals=false){
+function renderDetail(savePlan=false,reuseMeals=false,checkedBalance=false){
   const di=selDay,dm=dayM(di),advice=dayIntakeAdvice(di);
-  const {guard,values}=advice,paused=canPlanWith(values)?'':'disabled';
+  const {values}=advice,paused=canPlanWith(values)?'':'disabled';
   document.getElementById('d-ttl').innerHTML=`<span>${DAYS[di]} · ${TM[wT[di]].lbl}日</span><span class="meal-actions"><button class="btn-auto" onclick="autoDistributeDay(${di})" ${paused}>⚖ 分配</button><button class="btn-auto" onclick="saveMealTemplate(${di})">💾 保存</button><button class="btn-auto" onclick="applyMealTemplate(${di})">📋 套用</button></span>`;
-  const isDing=currentFormulaMode()==='ding';
   const badges=byId('d-bs');
   badges.setAttribute('role','group');
   badges.setAttribute('aria-label','餐单合计、当天建议与差值');
-  function badge(label,full,amount,target,unit,referenceOnly=false){
+  function badge(label,full,amount,target,unit){
     const hasTarget=Number.isFinite(target),diff=hasTarget?amount-target:null;
-    const cls=hasTarget&&!referenceOnly?diffClass(amount,target):'mb-ref';
+    const cls=hasTarget?diffClass(amount,target):'mb-ref';
     const sign=diff>0?'+':diff<0?'−':'';
     const fullUnit=unit==='k'?'kcal':unit;
-    const compare=hasTarget?`/${target}${unit} ${sign}${Math.abs(diff)}`:'/—';
+    const compare=hasTarget?`/${target}${unit}<span class="mb-delta">${sign}${Math.abs(diff)}</span>`:'/—';
     const detail=`${full}：餐单 ${amount} ${fullUnit}，建议 ${hasTarget?target+' '+fullUnit:'暂无'}${hasTarget?`，差值 ${sign}${Math.abs(diff)} ${fullUnit}`:''}`;
-    return `<span class="mb ${cls}" title="${detail}">${label} ${amount}<sub class="mb-cmp">${compare}</sub></span>`;
+    return `<span class="mb ${cls}" title="${detail}"><span><span class="mb-label">${label}</span>${amount}</span><sub class="mb-cmp">${compare}</sub></span>`;
   }
   badges.innerHTML=
-    badge('碳','碳水',dm.c,values?.carb,'g',isDing)+badge('脂','脂肪',dm.f,values?.fat,'g',isDing)+
-    badge('蛋','蛋白质',dm.p,values?.prot,'g',isDing)+badge('热','热量',dm.k,values?.kcal,'k');
+    badge('碳','碳水',dm.c,values?.carb,'g')+badge('脂','脂肪',dm.f,values?.fat,'g')+
+    badge('蛋','蛋白质',dm.p,values?.prot,'g')+badge('热','热量',dm.k,values?.kcal,'k');
   renderCoachCard(di,advice);
+  renderMealBalanceHint(di,values,checkedBalance);
   if(!reuseMeals)renderDailyLogCard(di);
   renderJourney();
   const ml=document.getElementById('meals');
@@ -2579,7 +2586,7 @@ function renderDetail(savePlan=false,reuseMeals=false){
   pantry.innerHTML=
     `<div class="pantry-row"><div class="pantry-picked">${chips}</div><button class="pantry-btn sec" onclick="openPantryPicker(${di})">选择食物</button><button class="pantry-btn" onclick="buildDayFromPantry(${di})" ${paused}>生成餐单</button></div>`+
     `<button class="add-own-food" type="button" onclick="openFoodHub({kind:'pantry',di:${di}})">食物库</button>`+
-    `<div class="pantry-help">${!canPlanWith(values)?'需要完整的配餐建议；你也可以手动添加和记录食物。':guard?'从食物库选择食物，按上方当天建议配餐。确认实吃后才会计入已吃。':`只能从食物库多选，系统会按早餐/午餐/加餐/晚餐逻辑排餐，${isDing?'叮叮模式只按热量配平。':`再按当前${TM[wT[di]].lbl}目标配平。`}`}</div>`;
+    `<div class="pantry-help">${!canPlanWith(values)?'需要完整的配餐建议；你也可以手动添加和记录食物。':'按当天建议优先配平碳水、脂肪、蛋白质，再核对热量。确认实吃后才会计入已吃。'}</div>`;
   ml.appendChild(pantry);
   meals[di].forEach((items,mi)=>{
     const mm=mOf(items);
@@ -3035,7 +3042,6 @@ function topMacroSources(day,key,limit=4){
 }
 
 function checkFeasibilityBeforeDistribute(day,t){
-  if(currentFormulaMode()==='ding')return true;
   const m=mealPlanTotals(day);
   const checks=[
     {key:'c',label:'碳水',actual:m.c,target:t.carb,unit:'g',tol:5},
@@ -3172,7 +3178,6 @@ function rawDayM(di){
 }
 
 function currentGoalMode(){
-  if(currentFormulaMode()==='ding')return'cut';
   const el=document.getElementById('i-goal');
   return el?el.value:'cut';
 }
@@ -3225,7 +3230,6 @@ function foodRoleScore(di,target){
 
 function distributeScore(di,target){
   const m=rawDayM(di);
-  if(currentFormulaMode()==='ding')return Math.pow((m.k-target.kcal)/15,2);
   const mode=currentGoalMode();
   const dayType=dayTypeOf(di);
   const lowDay=isLowDayType(dayType);
@@ -3276,18 +3280,43 @@ function pruneZeroFoods(di){
 function distributionGapScore(di,target){
   const m=rawDayM(di);
   const sq=(v,scale,w=1)=>Math.pow(v/scale,2)*w;
+  // Use the original macro weights in both arrangements; energy is a
+  // secondary check so a perfect kcal total cannot mask large macro gaps.
   return sq(m.c-target.carb,5,3.4)+
     sq(m.f-target.fat,3,3.0)+
     sq(m.p-target.prot,5,2.0)+
     sq(m.k-target.kcal,35,.8);
 }
 
-function distributionIsBalanced(di,target){
-  const m=rawDayM(di);
+function macrosAreBalanced(m,target){
   return Math.abs(m.c-target.carb)<=5&&
     Math.abs(m.f-target.fat)<=3&&
-    Math.abs(m.p-target.prot)<=8&&
-    Math.abs(m.k-target.kcal)<=60;
+    Math.abs(m.p-target.prot)<=8;
+}
+function distributionIsBalanced(di,target){
+  const m=rawDayM(di);
+  return macrosAreBalanced(m,target)&&Math.abs(m.k-target.kcal)<=60;
+}
+
+function renderMealBalanceHint(di,target,checked=false){
+  const el=byId('mealBalanceHint');
+  let text='';
+  if(canPlanWith(target)&&!distributionIsBalanced(di,target)){
+    const mealsToday=meals[di];
+    const locked=mealPlanTotals(mealsToday.map(items=>items.filter(it=>it.lk)));
+    const excess=Math.round(locked.k-target.kcal);
+    if(excess>60){
+      text=`锁定食物已超 ${excess} kcal，锁定份量不会动。`;
+    }else if(checked){
+      const current=rawDayM(di),diff=Math.round(current.k-target.kcal);
+      const food=mealsToday.flat().some(it=>!it.lk&&DB[it.n]?.cat!=='veg');
+      text=!food?'没有可配平的未锁定食物。':
+        !macrosAreBalanced(current,target)?'按现有食材和锁定份量，碳水、脂肪、蛋白质还不能同时贴近目标。':
+          `三项营养已接近，热量仍${diff>0?'多':'差'} ${Math.abs(diff)} kcal。`;
+    }
+  }
+  el.textContent=text;
+  el.hidden=!text;
 }
 
 function autoMaxFoodAmount(u,target){
@@ -3311,7 +3340,7 @@ function autoMaxFoodAmount(u,target){
 function distributionBounds(u,target){
   const hardKeep=u.it.keep&&!u.it.keepSoft;
   const positiveMin=hardKeep?servingMinFoodAmount(u.it.n,u.mi):minFoodAmount(u.it.n,u.mi);
-  return{hardKeep,positiveMin,max:autoMaxFoodAmount(u,target)};
+  return{keep:!!u.it.keep,positiveMin,max:autoMaxFoodAmount(u,target)};
 }
 
 function clampDistributionRow(u,target){
@@ -3319,7 +3348,7 @@ function clampDistributionRow(u,target){
   const b=distributionBounds(u,target);
   let val=Math.max(0,+u.it.g||0);
   if(val>0)val=Math.min(Math.max(val,b.positiveMin),b.max);
-  else if(b.hardKeep)val=b.positiveMin;
+  else if(b.keep)val=b.positiveMin;
   u.it.g=roundFoodAmount(u.d,val);
 }
 
@@ -3327,7 +3356,7 @@ function distributionCandidates(u,target){
   const b=distributionBounds(u,target);
   const step=u.d.unitG?1:5;
   const values=[];
-  if(!b.hardKeep)values.push(0);
+  if(!b.keep)values.push(0);
   const first=Math.ceil(b.positiveMin/step)*step;
   for(let value=first;value<=b.max;value+=step)values.push(value);
   values.push(roundFoodAmount(u.d,Math.min(b.max,Math.max(b.positiveMin,+u.it.g||0))));
@@ -3336,7 +3365,7 @@ function distributionCandidates(u,target){
 
 function tuneDistribution(di,items,target){
   const pool=items.filter(u=>!u.it.lk&&u.d.cat!=='veg'&&u.d.k>0);
-  if(!pool.length)return;
+  if(!pool.length||distributionIsBalanced(di,target))return;
   const candidates=pool.map(u=>distributionCandidates(u,target));
   const score=()=>distributionGapScore(di,target)+distributeScore(di,target)*.2;
   const read=()=>pool.map(u=>+u.it.g||0);
@@ -3405,57 +3434,6 @@ function macroAdjustPool(di,items,key){
   return pool;
 }
 
-function autoDistributeCaloriesOnly(di,unlocked,dayTarget,mealRatio){
-  unlocked.forEach(u=>{
-    delete u.it.manual;
-    if(u.d.cat==='veg'){
-      const base=u.mi===1||u.mi===3?150:u.mi===2?100:80;
-      u.it.g=round5((+u.it.g||0)>0?u.it.g:base);
-    }else if(u.it.keep){
-      keepFoodPositive(u.it,u.mi);
-    }else{
-      u.it.g=0;
-    }
-    clampFoodRow(u.it,u.mi);
-    u.it.lk=0;
-  });
-
-  meals[di].forEach((items,mi)=>{
-    const pool=items.filter(it=>!it.lk&&DB[it.n]&&DB[it.n].cat!=='veg'&&DB[it.n].k>0);
-    if(!pool.length)return;
-    const fixedK=items.reduce((s,it)=>pool.includes(it)?s:s+itemMacro(it).k,0);
-    const kcalGoal=Math.max(0,dayTarget.kcal*mealRatio[mi]-fixedK);
-    const weightSum=pool.reduce((s,it)=>{const d=DB[it.n];return s+(+it.g>0?+it.g:(d&&d.unitG?1:100));},0)||pool.length;
-    pool.forEach(it=>{
-      const d=DB[it.n];
-      const seed=d&&d.unitG?1:100;
-      const share=(+it.g>0?+it.g:seed)/weightSum;
-      it.g=roundFoodAmount(d,kcalGoal*share/macroPerAmount(d,'k'));
-      clampFoodRow(it,mi);
-      keepFoodPositive(it,mi);
-    });
-  });
-
-  for(let pass=0;pass<6;pass++){
-    const gap=dayTarget.kcal-rawDayM(di).k;
-    if(Math.abs(gap)<=8)break;
-    const pool=unlocked.filter(u=>u.d.cat!=='veg'&&u.d.k>0);
-    if(!pool.length)break;
-    const power=pool.reduce((s,u)=>s+macroPerAmount(u.d,'k')*(gap>0?1:Math.max(1,u.it.g)),0)||1;
-    pool.forEach(u=>{
-      const per=macroPerAmount(u.d,'k');
-      const share=(gap>0?per:per*Math.max(1,u.it.g))/power;
-      const deltaAmt=gap*share/per;
-      u.it.g=roundFoodAmount(u.d,Math.max(0,u.it.g+deltaAmt));
-      clampFoodRow(u.it,u.mi);
-      keepFoodPositive(u.it,u.mi);
-    });
-  }
-
-  tuneDistribution(di,unlocked,dayTarget);
-  unlocked.forEach(u=>keepFoodPositive(u.it,u.mi));
-}
-
 function autoDistributeDay(di){
   const dayTarget=dayIntakeAdvice(di).values;
   if(!canPlanWith(dayTarget))return;
@@ -3476,15 +3454,8 @@ function autoDistributeDay(di){
   const original=unlocked.map(u=>({g:u.it.g,manual:u.it.manual}));
   const beforeScore=distributionGapScore(di,dayTarget);
 
-  if(currentFormulaMode()!=='ding'&&distributionIsBalanced(di,dayTarget)){
-    renderDetail(true);
-    return;
-  }
-
-  if(currentFormulaMode()==='ding'){
-    autoDistributeCaloriesOnly(di,unlocked,dayTarget,mealRatio);
-    pruneZeroFoods(di);
-    renderDetail(true);
+  if(distributionIsBalanced(di,dayTarget)){
+    renderDetail(true,false,true);
     return;
   }
 
@@ -3566,7 +3537,7 @@ function autoDistributeDay(di){
     });
   }
   pruneZeroFoods(di);
-  renderDetail(true);
+  renderDetail(true,false,true);
 }
 
 function makeFoodRow(di,mi,fi,it){
@@ -3644,21 +3615,11 @@ function stepGram(di,mi,fi,delta){
 
 function suggestAdjust(di,it){
   if(it.lk)return{text:'已锁',dir:'',title:'这项已锁定，不参与调整建议'};
-  if(energyGuard(di))return{text:'',dir:'',title:''};
+  const t=dayIntakeAdvice(di).values;
+  if(!canPlanWith(t))return{text:'',dir:'',title:''};
   const d=DB[it.n];if(!d)return{text:'',dir:'',title:''};
   if(d.cat==='veg')return{text:'蔬菜',dir:'',title:'蔬菜主要用于纤维和饱腹感，不优先用于补三大营养缺口'};
-  const t=targetForDay(di),dm=dayM(di);
-  if(currentFormulaMode()==='ding'){
-    const gap=t.kcal-dm.k,per=macroPerAmount(d,'k');
-    if(Math.abs(gap)<30||per<=0)return{text:'接近',dir:'',title:'当天热量已接近'};
-    const rawAmt=roundFoodAmount(d,Math.abs(gap)/per);
-    const amt=gap>0?rawAmt:Math.min(it.g,rawAmt);
-    return{
-      text:`热 ${gap>0?'+':'-'}${amt}${d.u||'g'}`,
-      dir:gap>0?'add':'cut',
-      title:`叮叮模式按热量估算，可选择${gap>0?'增加':'减少'}约 ${amt}${d.u||'g'} ${it.n}`
-    };
-  }
+  const dm=dayM(di);
   const map={
     carb:{key:'c',target:'carb',label:'碳',val:d.c},
     prot:{key:'p',target:'prot',label:'蛋',val:d.p},
@@ -3721,22 +3682,27 @@ function onGramChange(di,mi,fi,newG){
   changed.g=Math.max(0,roundFoodAmount(fd,newG));
   changed.manual=1;
   const delta=changed.g-old;
-  if(energyGuard(di)||Math.abs(delta)<1){renderDetail(true,true);return;}
+  const target=dayIntakeAdvice(di).values;
+  if(!canPlanWith(target)||Math.abs(delta)<1||distributionIsBalanced(di,target)){renderDetail(true,true);return;}
 
   const adjustables=[];
   meals[di].forEach((mitems,mj)=>mitems.forEach((it,fj)=>{
     const dd=DB[it.n];if(!dd||it.lk)return;
     if(mj===mi&&fj===fi)return;
-    clampFoodRow(it,mj);
     if(dd.cat==='veg'||dd.k<=0)return;
     adjustables.push({it,d:dd,mi:mj,fi:fj});
   }));
 
   if(adjustables.length){
-    tuneDistribution(di,adjustables,targetForDay(di));
+    const original=adjustables.map(u=>u.it.g),before=distributionGapScore(di,target);
+    adjustables.forEach(u=>clampFoodRow(u.it,u.mi));
+    tuneDistribution(di,adjustables,target);
     adjustables.forEach(u=>keepFoodPositive(u.it,u.mi));
+    if(distributionGapScore(di,target)>before+0.0001){
+      adjustables.forEach((u,i)=>{u.it.g=original[i];});
+    }
   }
-  renderDetail(true,true);
+  renderDetail(true,true,true);
 }
 
 function deleteFood(di,mi,fi){
