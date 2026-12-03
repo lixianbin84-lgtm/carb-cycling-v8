@@ -112,6 +112,10 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 .mb-warn{background:#fff8e6;color:#8a6000;border-color:#e8c840;}
 .mb-over{background:#fdeee9;color:#c0300a;border-color:#f0a898;}
 .mb-ref {background:#f3f3f1;color:#686864;border-color:#d8d8d4;}
+.menu-comparison{margin:10px 0 0;border-top:1px solid var(--bd);padding-top:9px;}
+.menu-comparison summary{cursor:pointer;color:var(--tx2);font-size:.875rem;}
+.menu-comparison-rows{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+.menu-comparison-rows li{min-width:0;border-radius:8px;padding:5px 7px;font-size:.8125rem;}
 .mb sub{font-size:9px;opacity:.7;font-weight:400;}
 .meal-actions{display:flex;gap:5px;flex-wrap:wrap;}
 .btn-auto{height:28px;padding:4px 10px;border:1px solid var(--hi-bd);border-radius:999px;background:var(--hi-bg);color:var(--acc);font-size:12px;font-weight:700;cursor:pointer;}
@@ -542,15 +546,9 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
 }
 .energy-guard{margin:0 0 8px;color:var(--tx2);font-size:12px;line-height:1.5}
 .energy-guard[hidden]{display:none}
-.dbs[data-basis="maintenance"] .mb{white-space:nowrap}
 @media(max-width:430px){
-  .dbs[data-basis="maintenance"]{gap:4px}
-  .dbs[data-basis="maintenance"] .mb{padding-inline:3px}
-}
-@media(max-width:380px){
-  .dbs[data-basis="maintenance"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-  .dbs[data-basis="maintenance"] .mb{min-width:0;text-align:center;line-height:1.15}
-  .dbs[data-basis="maintenance"] .mb sub{display:block;position:static;vertical-align:baseline}
+  .dbs{gap:4px}
+  .dbs .mb{padding-inline:5px}
 }
 .det .btn-auto:disabled,.det .pantry-btn:disabled{opacity:.55;cursor:not-allowed}
 </style>
@@ -576,14 +574,14 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
     </section>
     <section class="journey-box">
       <div class="journey-row"><h2>今天的热量</h2><span class="journey-hint" id="journeyTraining"></span></div>
-      <dl class="journey-kpis"><div><dt id="journeyTargetLabel">目标 kcal</dt><dd id="journeyTarget">—</dd></div><div><dt>已吃 kcal</dt><dd id="journeyEaten">—</dd></div><div><dt id="journeyLeftLabel">还剩 kcal</dt><dd id="journeyLeft">—</dd></div></dl>
+      <dl class="journey-kpis"><div><dt id="journeyTargetLabel">建议 kcal</dt><dd id="journeyTarget">—</dd></div><div><dt>已吃 kcal</dt><dd id="journeyEaten">—</dd></div><div><dt id="journeyLeftLabel">与建议差 kcal</dt><dd id="journeyLeft">—</dd></div></dl>
       <p class="energy-guard" id="overviewEnergyGuard" role="status" hidden></p>
       <div class="journey-controls">
         <button class="journey-btn primary" id="recordActivityFood" type="button" onclick="openActivityFood()">记录运动饮食</button>
       </div>
       <p class="journey-status" id="actualFoodStatus" role="status">在餐单里确认实吃后，这里会更新；计划餐单不会自动计入。</p>
     </section>
-    <section class="journey-box"><div class="journey-row"><h2 id="journeyGapTitle">估算热量缺口</h2><strong id="journeyGap">—</strong></div><p class="journey-hint" id="journeyGapNote"></p></section>
+    <section class="journey-box"><div class="journey-row"><h2 id="journeyGapTitle">热量收支（估算）</h2><strong id="journeyGap">—</strong></div><p class="journey-hint" id="journeyGapNote"></p></section>
     <details class="journey-fold"><summary>今日已吃记录</summary><ul class="journey-list" id="actualFoodList"></ul></details>
   </section>
   <section class="journey-view" id="week-menu" aria-label="运动与饮食" hidden>
@@ -622,7 +620,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
       </div>
       <div class="coach-card" id="coachCard"></div>
       <details class="journey-fold activity-record" id="trainingDisclosure" open>
-        <summary><span id="trainingDisclosureTitle">今日热量缺口与训练记录</span><span class="training-toggle"><span class="training-expand">展开</span><span class="training-collapse">收起</span></span></summary>
+        <summary><span id="trainingDisclosureTitle">今日热量收支与训练记录</span><span class="training-toggle"><span class="training-expand">展开</span><span class="training-collapse">收起</span></span></summary>
         <div class="daily-log-card" id="dailyLogCard"></div>
       </details>
       <div class="meals" id="meals"></div>
@@ -1421,24 +1419,24 @@ function renderJourney(manual){
   const distance=ok&&metric!==null?Math.round(Math.abs(target-metric)*10)/10:null;
   byId('journeyDistance').textContent=!ok?'未设置目标':metric===null?'还没有称重':!distance?'已到目标':(metric>target?'高于目标 ':'低于目标 ')+kg(distance);
   byId('journeyDistanceNote').textContent=[ok?'目标 '+kg(target):'在个人设置填写目标体重',metric===null?'':recent.length?'近 7 天平均 '+kg(metric)+' · '+recent.length+' 天有记录':'上次称重 '+kg(metric)+' · '+latest.date].filter(Boolean).join(' · ');
-  const di=todayIndex(),guard=energyGuard(di),t=validBodyInputs()&&!guard?targetForDay(di)?.kcal:null;
-  showEnergyGuard('overviewEnergyGuard',guard,true);
+  const di=todayIndex(),{guard,values,basis}=dayIntakeAdvice(di),t=values?.kcal;
+  const note=byId('overviewEnergyGuard');
+  note.hidden=!values;
+  note.textContent=values?`按${basis}${guard?' · 暂停减脂自动配餐':''}`:'';
   const actual=sheetIntake(di,manual);
-  const left=Number.isFinite(t)&&actual.k!==null?t-actual.k:null;
+  const diff=Number.isFinite(t)&&actual.k!==null?actual.k-t:null;
   const fmt=n=>n===null||n===undefined?'—':n.toLocaleString('zh-CN');
-  const {gap,maintenance,exercise,output,balance}=dailyGap(di,actual.k);
-  byId('journeyTargetLabel').textContent=guard?'维持参考 kcal':'目标 kcal';
-  byId('journeyTarget').textContent=fmt(guard?maintenance:t);
+  const {maintenance,output,balance}=dailyGap(di,actual.k);
+  byId('journeyTarget').textContent=fmt(t);
   byId('journeyEaten').textContent=fmt(actual.k);
-  byId('journeyLeft').textContent=fmt(guard?output:left===null?null:Math.abs(left));
-  byId('journeyLeftLabel').textContent=guard?'估算消耗 kcal':left<0?'超出 kcal':'还剩 kcal';
+  byId('journeyLeft').textContent=(diff>0?'+':'')+fmt(diff);
+  byId('journeyLeft').title=diff===null?'确认实吃后比较':diff>0?'已吃高于建议':diff<0?'已吃低于建议':'已吃等于建议';
   const check=trainingDayStatus(di);
   byId('journeyTraining').textContent=!validBodyInputs()?'请完成个人设置':profileHasDraft()?'热量为试算 · 设置未保存':check==='train'?'已记 · 有运动':check==='rest'?'已记 · 没运动':isFlexPlan()?'运动待确认':'按固定计划';
-  byId('journeyGapTitle').textContent=guard?'热量收支（估算）':'估算热量缺口';
-  byId('journeyGap').textContent=guard?(balance===null?'—':(balance>0?'+':'')+fmt(balance)+' kcal'):gap===null?'—':(gap<0?'盈余 ':'缺口 ')+fmt(Math.abs(gap))+' kcal';
-  byId('journeyGapNote').textContent=guard?
-    (balance===null?'确认实吃后显示收支，仅作记录。':`实吃 ${fmt(actual.k)} − 估算消耗 ${fmt(output)} kcal，仅作记录。`):
-    gap===null?(maintenance===null?'请先完成个人设置。':'还没有实吃记录，暂不估算。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 实吃 ${actual.k} kcal`;
+  byId('journeyGap').textContent=balance===null?'—':(balance>0?'+':'')+fmt(balance)+' kcal';
+  byId('journeyGapNote').textContent=balance===null?
+    (maintenance===null?'请先完成个人设置。':'确认实吃后显示收支。'):
+    `实吃 ${fmt(actual.k)} − 估算消耗 ${fmt(output)} kcal，仅作记录。`;
   const rows=foodIntakeRows(dateNow()),snapshots=actualMealSnapshots(dateNow());
   const list=snapshots.map(r=>{
     const li=document.createElement('li');
@@ -1769,6 +1767,15 @@ function maintenanceMealReference(ep=userEnergyProfile()){
     fat:fits?Math.round(base.fat):null,
     prot:fits?Math.round(base.prot):null,
   };
+}
+
+// A single display contract for suggested intake. This is never written into
+// the weekly budget, plan, or actual records, and grants no auto-allocation.
+function dayIntakeAdvice(di,ep=null){
+  if(!validBodyInputs())return {guard:null,values:null,basis:''};
+  const profile=ep||userEnergyProfile(),guard=energyGuard(di,profile);
+  const basis=guard?'维持估算':({cut:'减脂方案',maintain:'维持方案',gain:'增肌方案'}[profile.goal]||'当前方案');
+  return {guard,basis,values:guard?maintenanceMealReference(profile):targetForDay(di)};
 }
 
 function showEnergyStats(ep,highKcal,lowKcal){
@@ -2144,6 +2151,7 @@ function applyTrainingPlan(resetMeals=true,selectPlanDay=true,persistFlex=true){
 function renderWeek(){
   const start=+document.getElementById('startDay').value;
   const today=todayIndex(),flex=isFlexPlan();
+  const ep=validBodyInputs()?userEnergyProfile():null;
   const el=document.getElementById('week');el.innerHTML='';
   wT.forEach((type,i)=>{
     const tm=TM[type];
@@ -2151,8 +2159,12 @@ function renderWeek(){
     d.className=`dc ${tm.c}${i===selDay?' sel':''}`;
     d.setAttribute('aria-pressed',String(i===selDay));
     const date=flex?`<span class="dc-date">${shortFlexDate(dateForDay(i))}</span>`:'';
+    const advice=dayIntakeAdvice(i,ep);
+    const kcal=advice.values?.kcal;
+    const kcalText=Number.isFinite(kcal)?kcal+'k':'—';
+    const kcalLabel=Number.isFinite(kcal)?`当日建议 ${kcal} kcal，按${advice.basis}`:'未有当日建议';
     d.innerHTML=(i===today?'<span class="dc-s">今天</span>':!flex&&i===start?'<span class="dc-s">开始</span>':'')+
-      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k">${energyGuard(i)?'暂停':targetForDay(i).kcal+'k'}</span>`;
+      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k" title="${kcalLabel}" aria-label="${kcalLabel}">${kcalText}</span>`;
     d.onclick=()=>selectDay(i);
     if(!flex)d.oncontextmenu=e=>{e.preventDefault();cycleType(i);};
     el.appendChild(d);
@@ -2222,27 +2234,38 @@ function dietAdvice(type){
   return{title:'蛋白蔬菜优先',detail:'每餐先保证蛋白质和蔬菜，主食集中在白天或减半，用坚果、鱼或少量食用油补脂肪。',chips:['蛋白优先','主食减量','健康脂肪']};
 }
 
-function renderCoachCard(di,t,recordOnly=null){
-  const workout=recordOnly?{icon:'🏋️',part:dMode[di],detail:'查看下方运动记录。',chips:[]}:workoutAdvice(di);
-  const diet=recordOnly?{title:'餐单记录',detail:'上方四格对比维持参考；圆图显示餐单热量。',chips:[]}:dietAdvice(wT[di]);
-  const amounts=recordOnly?{carb:recordOnly.c,prot:recordOnly.p,fat:recordOnly.f,kcal:recordOnly.k}:t;
+function renderCoachCard(di,advice,menu){
+  const {guard,basis,values}=advice;
+  const workout=guard?{icon:'🏋️',part:dMode[di],detail:'查看下方运动记录。',chips:[]}:workoutAdvice(di);
+  const diet=guard?{title:'维持估算',detail:'这不是减脂目标，不会自动改动餐单。',chips:[]}:dietAdvice(wT[di]);
+  const amounts=values||{};
   const total=amounts.carb*4+amounts.prot*4+amounts.fat*9;
   const carbPct=total?Math.round(amounts.carb*4/total*100):0;
   const protPct=total?Math.round(amounts.prot*4/total*100):0;
   const fatPct=total?Math.max(0,100-carbPct-protPct):0;
   const carbEnd=carbPct;const protEnd=carbPct+protPct;
   const ring=total?`conic-gradient(var(--hi) 0 ${carbEnd}%,var(--mi) ${carbEnd}% ${protEnd}%,#f0a030 ${protEnd}% 100%)`:'var(--sur2)';
-  document.getElementById('todayStrip').textContent=recordOnly?`维持参考 · ＋高于 / −低于 · 自动配餐暂停`:`${workout.icon} ${workout.part} · 🍽 ${diet.title}`;
-  document.getElementById('coachCard').innerHTML=`
+  byId('todayStrip').textContent=values?`当日建议 · 按${basis}${guard?' · 自动配餐暂停':` · ${workout.icon} ${workout.part}`}`:'当日建议 · 请完成个人设置';
+  const coach=byId('coachCard');
+  const wasOpen=coach.querySelector('.menu-comparison')?.open;
+  const disc=total===0||!Number.isFinite(total);
+  const isDing=currentFormulaMode()==='ding';
+  const compare=[['碳水',menu.c,'carb','g'],['脂肪',menu.f,'fat','g'],['蛋白质',menu.p,'prot','g'],['热量',menu.k,'kcal','kcal']].map(([label,n,key,unit])=>{
+    const target=amounts[key],hasTarget=Number.isFinite(target),diff=hasTarget?n-target:null;
+    const cls=hasTarget&&(!isDing||key==='kcal')?diffClass(n,target):'mb-ref';
+    return `<li class="${cls}">${label} ${n} ${unit}${hasTarget?` · ${diff===0?'与建议相同':`${diff>0?'高':'低'} ${Math.abs(diff)} ${unit}`}`:''}</li>`;
+  }).join('');
+  coach.innerHTML=`
     <div class="coach-top"><div class="coach-title">今日执行卡</div><div class="coach-tag">${dMode[di]} · ${TM[wT[di]].lbl}${wT[di]==='pending'?'预估':'日'}</div></div>
     <div class="coach-body">
-      <div><div class="fuel-ring" style="background:${ring}"><div class="fuel-center"><strong>${amounts.kcal}</strong><span>${recordOnly?'餐单 kcal':'目标 kcal'}</span></div></div><div class="macro-legend"><span><i class="legend-dot" style="background:var(--hi)"></i>碳${carbPct}%</span><span><i class="legend-dot" style="background:var(--mi)"></i>蛋${protPct}%</span><span><i class="legend-dot" style="background:#f0a030"></i>脂${fatPct}%</span></div></div>
+      <div><div class="fuel-ring" style="background:${ring}"><div class="fuel-center"><strong>${amounts.kcal??'—'}</strong><span>建议 kcal</span></div></div>${disc?'':`<div class="macro-legend"><span><i class="legend-dot" style="background:var(--hi)"></i>碳${carbPct}%</span><span><i class="legend-dot" style="background:var(--mi)"></i>蛋${protPct}%</span><span><i class="legend-dot" style="background:#f0a030"></i>脂${fatPct}%</span></div>`}</div>
       <div class="coach-main">
         <div class="coach-line"><strong>🍽 饮食</strong><span><b>${diet.title}</b>：${diet.detail}</span></div>
         <div class="coach-line"><strong>${workout.icon} 训练</strong><span><b>${workout.part}</b>：${workout.detail}</span></div>
         <div class="coach-chips">${diet.chips.concat(workout.chips).map(x=>`<span class="coach-chip">${x}</span>`).join('')}</div>
       </div>
-    </div>`;
+    </div>
+    <details class="menu-comparison"${wasOpen?' open':''}><summary>餐单合计 · 所选食材与建议的差额</summary><ul class="menu-comparison-rows">${compare}</ul></details>`;
 }
 
 const MUSCLE_GROUPS=['胸','肩','背','腿','臀','手臂','核心','有氧','拉伸','休息'];
@@ -2351,7 +2374,7 @@ function dailyLogForDisplay(di){
 }
 function renderDailyLogCard(di){
   const box=document.getElementById('dailyLogCard');if(!box)return;
-  byId('trainingDisclosureTitle').textContent=(di===todayIndex()?'今日':'当日')+'热量缺口与训练记录';
+  byId('trainingDisclosureTitle').textContent=(di===todayIndex()?'今日':'当日')+'热量收支与训练记录';
   const log=dailyLogForDisplay(di)||{};
   box.dataset.day=di;
   const future=di>todayIndex(),rest=trainingDayStatus(di)==='rest';
@@ -2380,9 +2403,9 @@ function renderDailyLogCard(di){
     <details class="workout-options" id="workoutAmounts" ${amounts?'open':''}><summary>查看热量明细</summary>
     <div class="daily-log-metrics">
       <div class="daily-log-metric"><strong id="logIntakeMetric">—</strong><span>实际摄入 kcal</span></div>
-      <div class="daily-log-metric"><strong id="logExerciseMetric">${Math.round(+log.exerciseKcal||0)}</strong><span>${recorded.length?'运动估算':'运动消耗'} kcal</span></div>
-      <div class="daily-log-metric"><strong id="logOutputMetric">—</strong><span>总消耗 kcal</span></div>
-      <div class="daily-log-metric result" id="logResultMetric"><strong>—</strong><span>热量缺口</span></div>
+      <div class="daily-log-metric"><strong id="logExerciseMetric">${Math.round(+log.exerciseKcal||0)}</strong><span>运动消耗 kcal</span></div>
+      <div class="daily-log-metric"><strong id="logOutputMetric">—</strong><span>估算总消耗 kcal</span></div>
+      <div class="daily-log-metric result" id="logResultMetric"><strong>—</strong><span>估算收支 kcal</span></div>
     </div>
     <div class="daily-log-formula" id="dailyLogFormula">正在计算…</div>
     </details>
@@ -2444,17 +2467,17 @@ function updateDailyLogPreview(di){
   if(!intakeEl||!exerciseEl||Number(byId('dailyLogCard').dataset.day)!==di)return;
   const raw=intakeEl.value,intake=sheetIntake(di,raw).k;
   const guard=energyGuard(di);
-  const {exercise,maintenance,output,gap,balance}=dailyGap(di,intake,exerciseEl.value);
+  const {exercise,maintenance,output,balance}=dailyGap(di,intake,exerciseEl.value);
   document.getElementById('logIntakeMetric').textContent=intake??'—';
   document.getElementById('logExerciseMetric').textContent=Math.round(exercise);
   document.getElementById('logOutputMetric').textContent=output??'—';
   const result=document.getElementById('logResultMetric');
-  result.classList.toggle('deficit',gap!==null&&gap>=0);result.classList.toggle('surplus',gap!==null&&gap<0);
-  result.querySelector('strong').textContent=guard?(balance===null?'—':(balance>0?'+':'')+balance):gap===null?'—':Math.abs(gap);
-  result.querySelector('span').textContent=guard?'估算收支 kcal':gap!==null&&gap<0?'热量盈余 kcal':'热量缺口 kcal';
-  byId('dailyLogFormula').textContent=guard?
-    (balance===null?'确认实吃后显示收支，仅作记录。':`实吃 ${intake} − 估算消耗 ${output} kcal，仅作记录。`):
-    gap===null?(maintenance===null?'请先完成个人设置。':'未记录实际摄入，暂不估算缺口。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 摄入 ${intake} = 估算${gap>=0?'缺口':'盈余'} ${Math.abs(gap)} kcal`;
+  result.classList.toggle('deficit',!guard&&balance!==null&&balance<=0);
+  result.classList.toggle('surplus',!guard&&balance!==null&&balance>0);
+  result.querySelector('strong').textContent=balance===null?'—':(balance>0?'+':'')+balance;
+  byId('dailyLogFormula').textContent=balance===null?
+    (maintenance===null?'请先完成个人设置。':'确认实吃后显示收支。'):
+    `实吃 ${intake} − 估算消耗 ${output} kcal，仅作记录。`;
   if(di===todayIndex())renderJourney(raw);
 }
 function commitTrainingRow(row,notify=false,retainDraft=true){
@@ -2490,24 +2513,19 @@ function syncDailyLogCard(di){
 }
 
 function renderDetail(savePlan=false,reuseMeals=false){
-  const di=selDay;const t=targetForDay(di);const dm=dayM(di);
-  const guard=energyGuard(di),paused=guard?'disabled':'';
+  const di=selDay,dm=dayM(di),advice=dayIntakeAdvice(di);
+  const {guard,values}=advice,paused=guard?'disabled':'';
   document.getElementById('d-ttl').innerHTML=`<span>${DAYS[di]} · ${TM[wT[di]].lbl}日</span><span class="meal-actions"><button class="btn-auto" onclick="autoDistributeDay(${di})" ${paused}>⚖ 分配</button><button class="btn-auto" onclick="saveMealTemplate(${di})">💾 保存</button><button class="btn-auto" onclick="applyMealTemplate(${di})">📋 套用</button></span>`;
   const isDing=currentFormulaMode()==='ding';
-  const reference=guard?maintenanceMealReference():t;
   const badges=byId('d-bs');
-  if(guard)badges.dataset.basis='maintenance';
-  else delete badges.dataset.basis;
-  function badge(label,actual,target,unit,refOnly=false){
-    if(target===null)return `<span class="mb mb-ref" title="该项暂不可比较">${label} ${actual}<sub>${unit}</sub></span>`;
-    const cls=refOnly?'mb-ref':diffClass(actual,target);
-    const diff=actual-target;const sign=diff>0?'+':'';
-    const detail=guard?`${{碳:'碳水',脂:'脂肪',蛋:'蛋白质',热:'热量'}[label]}：餐单 ${actual}，维持参考 ${target}，${diff===0?'与参考相同':`${diff>0?'高于':'低于'}参考 ${Math.abs(diff)}${unit==='k'?' kcal':' g'}`}`:'';
-    return`<span class="mb ${cls}"${detail?` title="${detail}" aria-label="${detail}"`:''}>${label} ${actual}<sub>/${target}${unit} ${sign}${diff}</sub></span>`;
+  badges.setAttribute('role','group');
+  badges.setAttribute('aria-label','当日建议摄入');
+  function badge(label,amount,unit){
+    return `<span class="mb mb-ref">${label} ${amount??'—'}<sub>${unit}</sub></span>`;
   }
   badges.innerHTML=
-    badge('碳',dm.c,reference.carb,'g',!!guard||isDing)+badge('脂',dm.f,reference.fat,'g',!!guard||isDing)+badge('蛋',dm.p,reference.prot,'g',!!guard||isDing)+badge('热',dm.k,reference.kcal,'k',!!guard);
-  renderCoachCard(di,t,guard?dm:null);
+    badge('碳',values?.carb,'g')+badge('脂',values?.fat,'g')+badge('蛋',values?.prot,'g')+badge('热',values?.kcal,'kcal');
+  renderCoachCard(di,advice,dm);
   if(!reuseMeals)renderDailyLogCard(di);
   renderJourney();
   const ml=document.getElementById('meals');
