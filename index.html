@@ -540,6 +540,10 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .app .coach-body .fuel-ring{margin-inline:auto}
   .app .journey-btn{padding-inline:7px}
 }
+.energy-guard{margin:10px 0 0;padding:12px 14px;border:1px solid #e5ce92;border-radius:12px;background:#fff8e8;color:#674a17;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.energy-guard strong{display:block;color:#4a3412}
+.energy-guard[hidden],#coachCard[hidden]{display:none!important}
+.det .btn-auto:disabled,.det .pantry-btn:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -564,6 +568,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
     <section class="journey-box">
       <div class="journey-row"><h2>今天的热量</h2><span class="journey-hint" id="journeyTraining"></span></div>
       <dl class="journey-kpis"><div><dt>目标 kcal</dt><dd id="journeyTarget">—</dd></div><div><dt>已吃 kcal</dt><dd id="journeyEaten">—</dd></div><div><dt id="journeyLeftLabel">还剩 kcal</dt><dd id="journeyLeft">—</dd></div></dl>
+      <div class="energy-guard" id="overviewEnergyGuard" role="status" hidden></div>
       <div class="journey-controls">
         <button class="journey-btn primary" id="recordActivityFood" type="button" onclick="openActivityFood()">记录运动饮食</button>
       </div>
@@ -606,6 +611,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
         <div class="macro-sticky"><div class="dbs" id="d-bs"></div></div>
         <div class="today-strip" id="todayStrip"></div>
       </div>
+      <div class="energy-guard" id="mealEnergyGuard" role="status" hidden></div>
       <div class="coach-card" id="coachCard"></div>
       <details class="journey-fold activity-record" id="trainingDisclosure" open>
         <summary><span id="trainingDisclosureTitle">今日热量缺口与训练记录</span><span class="training-toggle"><span class="training-expand">展开</span><span class="training-collapse">收起</span></span></summary>
@@ -653,6 +659,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
     <p id="profile-save-status" class="full-sync-status" role="status">可以先试算，点「保存设置」后下次打开自动使用。</p>
     <button class="btn-save-settings" id="saveProfileSettings" type="button" onclick="saveProfileSettings()">保存设置</button>
   </div>
+  <div class="energy-guard" id="profileEnergyGuard" role="status" hidden></div>
   <div class="stats" id="statsRow" style="display:none">
     <div class="spc"><div class="v" id="s-bmr">—</div><div class="l">周碳水 g</div></div>
     <div class="spc"><div class="v" id="s-tdee">—</div><div class="l">周脂肪 g</div></div>
@@ -1104,7 +1111,7 @@ let tgt={high:{kcal:1403,carb:159,fat:47,prot:86},mid:{kcal:1247,carb:90,fat:60,
 let wT=['mid','high','mid','high','low','mid','low'];
 let dMode=['休息','训练','休息','训练','休息','休息','休息'];
 let dayTargets=Array(7).fill(null);let flexState=null,flexCalendarDate='';
-let selDay=0;let setupOpen=true;let meals=buildMeals();let _mc=null;let activeProfile=0;
+let selDay=0;let setupOpen=true;let meals=Array.from({length:7},()=>[[],[],[],[]]);let _mc=null;let activeProfile=0;
 let pantryFoods=Array.from({length:7},()=>[]);
 let foodHubContext=null;
 
@@ -1189,7 +1196,7 @@ function autoMeals(type,targetOverride=null){
   ]);
 }
 function targetForDay(i){return dayTargets[i]||tgt[wT[i]]||tgt.mid||tgt.low;}
-function buildMeals(){return Array.from({length:7},(_,i)=>autoMeals(wT[i],targetForDay(i)));}
+function buildMeals(){return Array.from({length:7},(_,i)=>energyGuard(i)?[[],[],[],[]]:autoMeals(wT[i],targetForDay(i)));}
 
 function mOf(items){
   let r={c:0,f:0,p:0,k:0};
@@ -1395,7 +1402,7 @@ function dailyGap(di,intake,value=dailyLogForDisplay(di)?.exerciseKcal){
   const exercise=rest?0:Math.min(5000,Math.max(0,Math.round(+value||0)));
   const maintenance=validBodyInputs()?Math.round(userEnergyProfile().tdee||0):null;
   const output=maintenance===null?null:maintenance+exercise;
-  return {exercise,maintenance,output,gap:intake===null||output===null?null:output-intake};
+  return {exercise,maintenance,output,gap:intake===null||output===null||energyGuard(di)?null:output-intake};
 }
 function renderJourney(manual){
   const records=visibleWeights(),recent=records.filter(r=>r.date>=shiftJournalDay(dateNow(),-6));
@@ -1405,7 +1412,8 @@ function renderJourney(manual){
   const distance=ok&&metric!==null?Math.round(Math.abs(target-metric)*10)/10:null;
   byId('journeyDistance').textContent=!ok?'未设置目标':metric===null?'还没有称重':!distance?'已到目标':(metric>target?'高于目标 ':'低于目标 ')+kg(distance);
   byId('journeyDistanceNote').textContent=[ok?'目标 '+kg(target):'在个人设置填写目标体重',metric===null?'':recent.length?'近 7 天平均 '+kg(metric)+' · '+recent.length+' 天有记录':'上次称重 '+kg(metric)+' · '+latest.date].filter(Boolean).join(' · ');
-  const di=todayIndex(),t=validBodyInputs()?targetForDay(di)?.kcal:null;
+  const di=todayIndex(),guard=energyGuard(di),t=validBodyInputs()&&!guard?targetForDay(di)?.kcal:null;
+  showEnergyGuard('overviewEnergyGuard',guard,true);
   const actual=sheetIntake(di,manual);
   const left=Number.isFinite(t)&&actual.k!==null?t-actual.k:null;
   const fmt=n=>n===null||n===undefined?'—':n.toLocaleString('zh-CN');
@@ -1417,7 +1425,7 @@ function renderJourney(manual){
   byId('journeyTraining').textContent=!validBodyInputs()?'请完成个人设置':profileHasDraft()?'热量为试算 · 设置未保存':check==='train'?'已记 · 有运动':check==='rest'?'已记 · 没运动':isFlexPlan()?'运动待确认':'按固定计划';
   const {gap,maintenance,exercise}=dailyGap(di,actual.k);
   byId('journeyGap').textContent=gap===null?'—':(gap<0?'盈余 ':'缺口 ')+fmt(Math.abs(gap))+' kcal';
-  byId('journeyGapNote').textContent=gap===null?(maintenance===null?'请先完成个人设置。':'还没有实吃记录，暂不估算。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 实吃 ${actual.k} kcal`;
+  byId('journeyGapNote').textContent=guard?'已暂停减脂缺口提示，实吃和运动记录不受影响。':gap===null?(maintenance===null?'请先完成个人设置。':'还没有实吃记录，暂不估算。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 实吃 ${actual.k} kcal`;
   const rows=foodIntakeRows(dateNow()),snapshots=actualMealSnapshots(dateNow());
   const list=snapshots.map(r=>{
     const li=document.createElement('li');
@@ -1651,6 +1659,7 @@ function renderProfilePlan(selectPlanDay=false,persistFlex=false){
   document.getElementById('statsRow').style.display=valid?'':'none';
   byId('cycleDayButton').hidden=!valid||isFlexPlan();
   if(!valid){
+    showEnergyGuard('profileEnergyGuard',null);
     document.getElementById('flexCheckin').classList.remove('show');
     renderDailyLogCard(selDay);renderJourney();
     return;
@@ -1675,6 +1684,58 @@ function userEnergyProfile(){
   const deficit=+document.getElementById('i-deficit').value||.15;
   const goalFactor=goal==='cut'?1-deficit:({maintain:1,gain:1.075}[goal]||1);
   return{w,goal,bmr,tdee:bmr*activity,dailyKcal:bmr*activity*goalFactor,activity,deficit,goalFactor};
+}
+
+// Keep the calculation unchanged. A computed value is not automatically
+// eligible to become a meal recommendation or to move an existing portion.
+function energyGuard(di,profile=null){
+  if(!validBodyInputs())return null;
+  const ep=profile||userEnergyProfile();
+  const height=Number(byId('i-h').value)/100;
+  const minWeight=18.5*height*height;
+  const targetField=byId('i-target-w');
+  const target=targetField.validity.valid?targetField.valueAsNumber:NaN;
+  if(ep.goal==='cut'&&ep.w<minWeight)return {
+    key:'weight',title:'暂不生成减脂目标',
+    detail:'计算用体重处于成人低体重范围。建议先做营养评估；实吃、运动和称重可继续记录。'
+  };
+  if(ep.goal==='cut'&&Number.isFinite(target)&&target<minWeight)return {
+    key:'goal',title:'目标体重需要复核',
+    detail:'当前目标体重对应成人低体重范围；在复核前不自动生成减脂餐单，实吃和运动可继续记录。'
+  };
+  const below=ep.dailyKcal<ep.bmr;
+  const dayKcal=Number.isInteger(di)?targetForDay(di)?.kcal:null;
+  if(below||(dayKcal!==null&&Number.isFinite(dayKcal)&&dayKcal<Math.round(ep.bmr)))return {
+    key:'energy',title:'热量目标待复核',
+    detail:`${below?'公式日均目标':'这一天的目标'}低于估算基础代谢（约 ${Math.round(ep.bmr)} kcal）。自动配餐已暂停，原有食物和记录不变。`
+  };
+  return null;
+}
+
+function showEnergyGuard(id,guard,settings=false){
+  const el=byId(id);
+  el.hidden=!guard;
+  el.replaceChildren();
+  if(!guard)return;
+  el.append(textNode('strong',guard.title),textNode('div',guard.detail));
+  if(settings){
+    const button=textNode('button','查看个人设置');
+    button.type='button';button.className='journey-btn';button.onclick=toggleSetup;
+    el.append(button);
+  }
+}
+
+function updateEnergyGuardSettings(ep){
+  const general=energyGuard(undefined,ep);
+  const affected=general?[]:DAYS.flatMap((name,i)=>energyGuard(i,ep)?[name]:[]);
+  showEnergyGuard('profileEnergyGuard',general||(affected.length?{
+    title:'部分日期的配餐已暂停',
+    detail:`${affected.join('、')}的目标低于估算基础代谢，请先复核。其他日期和实际记录不受影响。`
+  }:null));
+  if(general||affected.length){
+    byId('s-hk').textContent=byId('s-lk').textContent='—';
+    byId('scienceNote').textContent='已暂停显示需要复核的餐单目标。原公式、手动录入和既有记录不变。';
+  }
 }
 
 function energyGoalText(ep){
@@ -1857,12 +1918,19 @@ function calculateFlexTargets(state,ep,today,reopened=-1){
 function updateFlexTargets(persist=true){
   const ep=userEnergyProfile(),today=todayIndex();
   const loaded=loadFlexProfileState();flexState=loaded.state;
-  calculateFlexTargets(flexState,ep,today);
-  dayTargets=flexState.targets;
-  if(persist)saveFlexProfileState(loaded.store);
   flexCalendarDate=dateForDay(today);
   wT=flexState.status.map(x=>x==='train'?'train':x==='rest'?'rest':'pending');
   dMode=flexState.status.map(x=>x==='train'?'训练':x==='rest'?'休息':'待确认');
+  if(energyGuard(undefined,ep)){
+    dayTargets=Array(7).fill(null);
+    showEnergyStats(ep,'—','—');
+    updateEnergyGuardSettings(ep);
+    renderFlexCheckin(ep);renderFlexHistory(loaded.store.history);
+    return;
+  }
+  calculateFlexTargets(flexState,ep,today);
+  dayTargets=flexState.targets;
+  if(persist)saveFlexProfileState(loaded.store);
   const byKcal=dayTargets.slice().sort((a,b)=>a.kcal-b.kcal);
   const rest=byKcal[0],train=byKcal[byKcal.length-1];
   const mid=dayTargets.reduce((best,x)=>Math.abs(x.kcal-ep.dailyKcal)<Math.abs(best.kcal-ep.dailyKcal)?x:best,dayTargets[0]);
@@ -1872,6 +1940,7 @@ function updateFlexTargets(persist=true){
   document.querySelector('#s-lk+.l').textContent='较低日 kcal';
   const gap=dayTargets.reduce((sum,x)=>sum+Math.round(+x.kcal),0)-Math.round(ep.dailyKcal*7);
   document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}；公式日均 ${Math.round(ep.dailyKcal)} kcal。运动记录只在同一周内调配目标，不另加运动消耗。${gap?`受每日上下限影响，实际分配比公式周目标${gap>0?'多':'少'} ${Math.abs(gap)} kcal。`:''}`;
+  updateEnergyGuardSettings(ep);
   renderFlexCheckin(ep);
   renderFlexHistory(loaded.store.history);
 }
@@ -1912,8 +1981,15 @@ function renderFlexCheckin(ep=null){
   });
   const clear=document.getElementById('flexClearBtn');
   clear.hidden=!status||future;clear.disabled=draft;
-  setFlexRecordNotice(draft?'现在是试算，请先保存用户设置。':future?'还没到这一天，热量是暂定目标。':status?`已记录：${status==='train'?'有运动':'没运动'}`:'还未记录，可以选「有运动」或「没运动」。',status&&!draft&&!future?'ok':'');
+  const paused=energyGuard(di,ep);
+  setFlexRecordNotice(draft?'现在是试算，请先保存用户设置。':future?(paused?'还没到这一天，自动配餐已暂停。':'还没到这一天，热量是暂定目标。'):status?`已记录：${status==='train'?'有运动':'没运动'}`:'还未记录，可以选「有运动」或「没运动」。',status&&!draft&&!future?'ok':'');
   const confirmed=(flexState?.status||[]).filter(Boolean).length;
+  if(DAYS.some((_,i)=>energyGuard(i,ep))){
+    byId('planHint').textContent='点日期可继续记录运动；待复核的日期不会自动配餐。';
+    byId('flexBudget').textContent=`本周有目标暂停 · 已记录运动 ${confirmed}/7 天`;
+    return;
+  }
+  byId('planHint').textContent='点下方日期，记录当天有没有运动。系统自动分配本周热量；补记只重算补记当天和今天起的安排。';
   const budget=Math.round(ep.dailyKcal*7),allocated=dayTargets.reduce((sum,row)=>sum+Math.round(+row.kcal||0),0);
   document.getElementById('flexBudget').textContent=`本周预算 ${budget} kcal · 已分配 ${allocated} kcal · 已记录 ${confirmed}/7 天${allocated!==budget?'（受每日上下限限制）':''}`;
 }
@@ -1946,13 +2022,14 @@ function recordFlexDay(di,status){
   }
   loaded.state.status[di]=status;
   loaded.state.statusAt[di]=new Date(Math.max(Date.now(),profileTime(loaded.state.statusAt[di])+1)).toISOString();
-  calculateFlexTargets(loaded.state,userEnergyProfile(),today,di);
+  if(!energyGuard())calculateFlexTargets(loaded.state,userEnergyProfile(),today,di);
   if(!saveFlexProfileState(loaded.store,true)){
     setFlexRecordNotice('未能保存这天的记录：当前浏览器没有写入成功，请重试。','err');return;
   }
   selDay=di;
   applyTrainingPlan(false,false,false);
-  setFlexRecordNotice(status?`已记录：${status==='train'?'有运动':'没运动'} · 已更新本周热量`:'已撤销记录 · 已更新本周热量','ok');
+  const note=energyGuard(di)?' · 自动配餐仍暂停':' · 已更新本周热量';
+  setFlexRecordNotice((status?`已记录：${status==='train'?'有运动':'没运动'}`:'已撤销记录')+note,'ok');
   return true;
 }
 
@@ -1997,6 +2074,7 @@ function updateTargets(){
   if(isFlexPlan())updateFlexTargets();
   else if(currentFormulaMode()==='ding')updateDingTargets();
   else updateExcelTargets();
+  if(!isFlexPlan())updateEnergyGuardSettings(userEnergyProfile());
 }
 
 function applyTrainingPlan(resetMeals=true,selectPlanDay=true,persistFlex=true){
@@ -2055,7 +2133,7 @@ function renderWeek(){
     d.setAttribute('aria-pressed',String(i===selDay));
     const date=flex?`<span class="dc-date">${shortFlexDate(dateForDay(i))}</span>`:'';
     d.innerHTML=(i===today?'<span class="dc-s">今天</span>':!flex&&i===start?'<span class="dc-s">开始</span>':'')+
-      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k">${targetForDay(i).kcal}k</span>`;
+      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k">${energyGuard(i)?'暂停':targetForDay(i).kcal+'k'}</span>`;
     d.onclick=()=>selectDay(i);
     if(!flex)d.oncontextmenu=e=>{e.preventDefault();cycleType(i);};
     el.appendChild(d);
@@ -2252,7 +2330,7 @@ function dailyLogForDisplay(di){
 }
 function renderDailyLogCard(di){
   const box=document.getElementById('dailyLogCard');if(!box)return;
-  byId('trainingDisclosureTitle').textContent=(di===todayIndex()?'今日':'当日')+'热量缺口与训练记录';
+  byId('trainingDisclosureTitle').textContent=(di===todayIndex()?'今日':'当日')+(energyGuard(di)?'饮食与训练记录':'热量缺口与训练记录');
   const log=dailyLogForDisplay(di)||{};
   box.dataset.day=di;
   const future=di>todayIndex(),rest=trainingDayStatus(di)==='rest';
@@ -2352,7 +2430,7 @@ function updateDailyLogPreview(di){
   result.classList.toggle('deficit',gap!==null&&gap>=0);result.classList.toggle('surplus',gap!==null&&gap<0);
   result.querySelector('strong').textContent=gap===null?'—':Math.abs(gap);
   result.querySelector('span').textContent=gap!==null&&gap<0?'热量盈余 kcal':'热量缺口 kcal';
-  byId('dailyLogFormula').textContent=gap===null?(maintenance===null?'请先完成个人设置。':'未记录实际摄入，暂不估算缺口。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 摄入 ${intake} = 估算${gap>=0?'缺口':'盈余'} ${Math.abs(gap)} kcal`;
+  byId('dailyLogFormula').textContent=energyGuard(di)?'已暂停减脂缺口提示，实吃与运动记录仍会保存。':gap===null?(maintenance===null?'请先完成个人设置。':'未记录实际摄入，暂不估算缺口。'):`维持消耗 ${maintenance} + 运动 ${exercise} − 摄入 ${intake} = 估算${gap>=0?'缺口':'盈余'} ${Math.abs(gap)} kcal`;
   if(di===todayIndex())renderJourney(raw);
 }
 function commitTrainingRow(row,notify=false,retainDraft=true){
@@ -2389,16 +2467,21 @@ function syncDailyLogCard(di){
 
 function renderDetail(savePlan=false,reuseMeals=false){
   const di=selDay;const t=targetForDay(di);const dm=dayM(di);
-  document.getElementById('d-ttl').innerHTML=`<span>${DAYS[di]} · ${TM[wT[di]].lbl}日</span><span class="meal-actions"><button class="btn-auto" onclick="autoDistributeDay(${di})">⚖ 分配</button><button class="btn-auto" onclick="saveMealTemplate(${di})">💾 保存</button><button class="btn-auto" onclick="applyMealTemplate(${di})">📋 套用</button></span>`;
+  const guard=energyGuard(di),paused=guard?'disabled':'';
+  document.getElementById('d-ttl').innerHTML=`<span>${DAYS[di]} · ${guard?'只记录':TM[wT[di]].lbl+'日'}</span><span class="meal-actions"><button class="btn-auto" onclick="autoDistributeDay(${di})" ${paused}>⚖ 分配</button><button class="btn-auto" onclick="saveMealTemplate(${di})">💾 保存</button><button class="btn-auto" onclick="applyMealTemplate(${di})">📋 套用</button></span>`;
   const isDing=currentFormulaMode()==='ding';
   function badge(label,actual,target,unit,refOnly=false){
     const cls=refOnly?'mb-ref':diffClass(actual,target);
     const diff=actual-target;const sign=diff>0?'+':'';
     return`<span class="mb ${cls}">${label} ${actual}<sub>/${target}${unit} ${sign}${diff}</sub></span>`;
   }
-  document.getElementById('d-bs').innerHTML=
+  document.getElementById('d-bs').innerHTML=guard?
+    `<span class="mb mb-ref">餐单 ${dm.k} kcal</span><span class="mb mb-ref">无自动目标</span>`:
     badge('碳',dm.c,t.carb,'g',isDing)+badge('脂',dm.f,t.fat,'g',isDing)+badge('蛋',dm.p,t.prot,'g',isDing)+badge('热',dm.k,t.kcal,'k');
-  renderCoachCard(di,t);
+  showEnergyGuard('mealEnergyGuard',guard,true);
+  byId('coachCard').hidden=!!guard;
+  if(guard)byId('todayStrip').textContent='仍可记录实吃与运动';
+  else renderCoachCard(di,t);
   if(!reuseMeals)renderDailyLogCard(di);
   renderJourney();
   const ml=document.getElementById('meals');
@@ -2424,9 +2507,9 @@ function renderDetail(savePlan=false,reuseMeals=false){
   const picked=(pantryFoods[di]||[]).filter(isAvailableFood);
   const chips=picked.length?picked.map(n=>`<span class="food-chip">${escapeHtml(n)}</span>`).join(''):'<span class="pantry-empty">还没选择今天可用的食物</span>';
   pantry.innerHTML=
-    `<div class="pantry-row"><div class="pantry-picked">${chips}</div><button class="pantry-btn sec" onclick="openPantryPicker(${di})">选择食物</button><button class="pantry-btn" onclick="buildDayFromPantry(${di})">生成餐单</button></div>`+
+    `<div class="pantry-row"><div class="pantry-picked">${chips}</div><button class="pantry-btn sec" onclick="openPantryPicker(${di})">选择食物</button><button class="pantry-btn" onclick="buildDayFromPantry(${di})" ${paused}>生成餐单</button></div>`+
     `<button class="add-own-food" type="button" onclick="openFoodHub({kind:'pantry',di:${di}})">食物库</button>`+
-    `<div class="pantry-help">只能从食物库多选，系统会按早餐/午餐/加餐/晚餐逻辑排餐，${isDing?'叮叮模式只按热量配平。':`再按当前${TM[wT[di]].lbl}目标配平。`}</div>`;
+    `<div class="pantry-help">${guard?'自动配餐已暂停。请在下方各餐添加实际食物、填克数并确认实吃。':`只能从食物库多选，系统会按早餐/午餐/加餐/晚餐逻辑排餐，${isDing?'叮叮模式只按热量配平。':`再按当前${TM[wT[di]].lbl}目标配平。`}`}</div>`;
   ml.appendChild(pantry);
   meals[di].forEach((items,mi)=>{
     const mm=mOf(items);
@@ -2940,6 +3023,7 @@ function preferredMealForExtra(name){
 }
 
 function buildDayFromPantry(di){
+  if(energyGuard(di))return;
   const names=(pantryFoods[di]||[]).filter(isAvailableFood);
   if(!names.length){alert('请先点「选择食物」，从食物库里选择今天有的食物');return;}
   const day=meals[di].map(items=>items.filter(it=>it.lk).map(it=>({...it})));
@@ -3303,6 +3387,7 @@ function autoDistributeCaloriesOnly(di,unlocked,dayTarget,mealRatio){
 }
 
 function autoDistributeDay(di){
+  if(energyGuard(di))return;
   const plan=meals[di];
   const unlocked=[];
   plan.forEach((items,mi)=>items.forEach((it,fi)=>{
@@ -3489,6 +3574,7 @@ function stepGram(di,mi,fi,delta){
 
 function suggestAdjust(di,it){
   if(it.lk)return{text:'已锁',dir:'',title:'这项已锁定，不参与调整建议'};
+  if(energyGuard(di))return{text:'',dir:'',title:''};
   const d=DB[it.n];if(!d)return{text:'',dir:'',title:''};
   if(d.cat==='veg')return{text:'蔬菜',dir:'',title:'蔬菜主要用于纤维和饱腹感，不优先用于补三大营养缺口'};
   const t=targetForDay(di),dm=dayM(di);
@@ -3565,7 +3651,7 @@ function onGramChange(di,mi,fi,newG){
   changed.g=Math.max(0,roundFoodAmount(fd,newG));
   changed.manual=1;
   const delta=changed.g-old;
-  if(Math.abs(delta)<1){renderDetail(true,true);return;}
+  if(energyGuard(di)||Math.abs(delta)<1){renderDetail(true,true);return;}
 
   const adjustables=[];
   meals[di].forEach((mitems,mj)=>mitems.forEach((it,fj)=>{
