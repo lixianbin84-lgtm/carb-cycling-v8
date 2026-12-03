@@ -660,7 +660,7 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   <div class="sg">
     <div class="ff"><label for="i-name">姓名</label><input id="i-name" placeholder="例如：小林"/></div>
     <div class="ff"><label for="i-gender">性别</label><select id="i-gender"><option value="female">女</option><option value="male">男</option></select></div>
-    <div class="ff"><label for="i-goal">目标</label><select id="i-goal"><option value="cut">减脂</option><option value="maintain">维持</option><option value="gain">增肌</option></select></div>
+    <div class="ff"><label for="i-goal">目标</label><select id="i-goal"><option value="cut">减脂</option><option value="gain">增肌</option><option value="maintain" hidden disabled>旧目标 · 请选择减脂或增肌</option></select></div>
     <div class="ff"><label for="i-deficit">减脂热量缺口</label><select id="i-deficit"><option value=".10">温和 10%</option><option value=".15" selected>标准 15%</option><option value=".20">较快 20%</option></select></div>
     <div class="ff"><label for="i-formula">安排方式</label><select id="i-formula"><option value="cycle">科学碳循环</option><option value="ding">运动/休息日</option></select></div>
     <div class="ff"><label for="i-age">年龄</label><input id="i-age" type="number" min="18" max="100" step="any" inputmode="decimal" required placeholder="42"/></div>
@@ -1721,17 +1721,17 @@ function energyGuard(di,profile=null){
   const target=targetField.validity.valid?targetField.valueAsNumber:NaN;
   if(ep.goal==='cut'&&ep.w<minWeight)return {
     key:'weight',title:'暂不生成减脂目标',
-    detail:'计算用体重处于成人低体重范围，餐单按维持估算。建议先做营养评估。'
+    detail:'计算用体重处于成人低体重范围，餐单按日安排，不扣减脂热量。建议先做营养评估。'
   };
   if(ep.goal==='cut'&&Number.isFinite(target)&&target<minWeight)return {
     key:'goal',title:'目标体重需要复核',
-    detail:'当前目标体重对应成人低体重范围，餐单按维持估算。'
+    detail:'当前目标体重对应成人低体重范围，餐单按日安排，不扣减脂热量。'
   };
   const below=ep.dailyKcal<ep.bmr;
   const dayKcal=Number.isInteger(di)?targetForDay(di)?.kcal:null;
   if(below||(dayKcal!==null&&Number.isFinite(dayKcal)&&dayKcal<Math.round(ep.bmr)))return {
     key:'energy',title:'热量目标待复核',
-    detail:`${below?'公式日均目标':'这一天的目标'}低于估算基础代谢，餐单按维持估算，原有记录不变。`
+    detail:`${below?'公式日均目标':'这一天的目标'}低于估算基础代谢，改为按日安排，不套用这个低热量值。`
   };
   return null;
 }
@@ -1739,19 +1739,23 @@ function energyGuard(di,profile=null){
 function showEnergyGuard(id,guard,settings=false){
   const el=byId(id);
   el.hidden=!guard;
-  el.textContent=guard?(settings?'按维持估算配餐':guard.detail):'';
+  el.textContent=guard?(settings?'按日配餐，不扣减脂热量':guard.detail):'';
 }
 
 function updateEnergyGuardSettings(ep){
   const general=energyGuard(undefined,ep);
   const affected=general?[]:DAYS.flatMap((name,i)=>energyGuard(i,ep)?[name]:[]);
   showEnergyGuard('profileEnergyGuard',general||(affected.length?{
-    title:'部分日期按维持估算',
-    detail:`${affected.join('、')}按维持估算配餐。其他日期和实际记录不受影响。`
+    title:'部分日期不扣减脂热量',
+    detail:`${affected.join('、')}按日安排，不套用原低热量值。其他日期和实际记录不受影响。`
   }:null));
   if(general||affected.length){
-    byId('s-hk').textContent=byId('s-lk').textContent='—';
-    byId('scienceNote').textContent='适用日期按维持估算配餐。原设置、手动录入和既有记录不变。';
+    const kcal=DAYS.map((_,i)=>dayIntakeAdvice(i,ep).values?.kcal).filter(Number.isFinite);
+    byId('s-hk').textContent=kcal.length?Math.max(...kcal):'—';
+    byId('s-lk').textContent=kcal.length?Math.min(...kcal):'—';
+    document.querySelector('#s-hk+.l').textContent='较高日 kcal';
+    document.querySelector('#s-lk+.l').textContent='较低日 kcal';
+    byId('scienceNote').textContent='不适用减脂缺口的日期仍按日型配餐，不扣减脂热量。原目标和已吃记录不变。';
   }
 }
 
@@ -1769,14 +1773,21 @@ function macroDefaults(ep){
   return{prot,fat,avgCarb,proteinFactor};
 }
 
-// Reuse the existing maintenance estimate without changing the saved goal.
-function maintenanceMealReference(ep=userEnergyProfile()){
+// Use the existing day-type weights without creating a reduction target.
+// On a lower-carb day replace the carbohydrate energy with fat; on a
+// higher-carb day keep the baseline fat. Never deduct from this baseline.
+function maintenanceMealReference(ep=userEnergyProfile(),di=null){
   const base=macroDefaults({...ep,goal:'maintain',dailyKcal:ep.tdee});
   const fits=base.prot*4+base.fat*9<=ep.tdee;
+  const weights=isFlexPlan()?{train:1.1,rest:.9,pending:1}:
+    currentFormulaMode()==='ding'?{train:1.15,rest:.85}:{high:1.2,mid:1,low:.8};
+  const weight=Number.isInteger(di)?(weights[wT[di]]??1):1;
+  const carb=base.avgCarb*weight;
+  const fat=base.fat+Math.max(0,(base.avgCarb-carb)*4/9);
   return{
-    kcal:Math.round(ep.tdee),
-    carb:fits?Math.round(base.avgCarb):null,
-    fat:fits?Math.round(base.fat):null,
+    kcal:Math.round(fits?Math.max(ep.tdee,carb*4+fat*9+base.prot*4):ep.tdee),
+    carb:fits?Math.round(carb):null,
+    fat:fits?Math.round(fat):null,
     prot:fits?Math.round(base.prot):null,
   };
 }
@@ -1786,8 +1797,8 @@ function maintenanceMealReference(ep=userEnergyProfile()){
 function dayIntakeAdvice(di,ep=null){
   if(!validBodyInputs())return {guard:null,values:null,basis:''};
   const profile=ep||userEnergyProfile(),guard=energyGuard(di,profile);
-  const basis=guard?'维持估算':({cut:'减脂方案',maintain:'维持方案',gain:'增肌方案'}[profile.goal]||'当前方案');
-  return {guard,basis,values:guard?maintenanceMealReference(profile):targetForDay(di)};
+  const basis=guard?'日型估算（未扣减脂热量）':({cut:'减脂方案',maintain:'旧目标方案',gain:'增肌方案'}[profile.goal]||'当前方案');
+  return {guard,basis,values:guard?maintenanceMealReference(profile,di):targetForDay(di)};
 }
 
 function canPlanWith(target){
@@ -2027,8 +2038,8 @@ function renderFlexCheckin(ep=null){
   setFlexRecordNotice(draft?'现在是试算，请先保存用户设置。':future?'还没到这一天，餐单热量是暂定建议。':status?`已记录：${status==='train'?'有运动':'没运动'}`:'还未记录，可以选「有运动」或「没运动」。',status&&!draft&&!future?'ok':'');
   const confirmed=(flexState?.status||[]).filter(Boolean).length;
   if(DAYS.some((_,i)=>energyGuard(i,ep))){
-    byId('planHint').textContent='点日期可记录运动；当日餐单按显示的热量建议生成。';
-    byId('flexBudget').textContent=`本周含维持估算 · 已记录运动 ${confirmed}/7 天`;
+    byId('planHint').textContent='当天可记录训练或休息，餐单建议会按当天记录更新。';
+    byId('flexBudget').textContent=`按日估算 · 已记录运动 ${confirmed}/7 天`;
     return;
   }
   byId('planHint').textContent='点下方日期，记录当天有没有运动。系统自动分配本周热量；补记只重算补记当天和今天起的安排。';
@@ -2070,7 +2081,7 @@ function recordFlexDay(di,status){
   }
   selDay=di;
   applyTrainingPlan(false,false,false);
-  const note=energyGuard(di)?' · 当天按维持估算':' · 已更新本周热量';
+  const note=energyGuard(di)?' · 已更新当天配餐建议':' · 已更新本周热量';
   setFlexRecordNotice((status?`已记录：${status==='train'?'有运动':'没运动'}`:'已撤销记录')+note,'ok');
   return true;
 }
@@ -2253,7 +2264,7 @@ function dietAdvice(type){
 function renderCoachCard(di,advice){
   const {guard,basis,values}=advice;
   const workout=guard?{icon:'🏋️',part:dMode[di],detail:'查看下方运动记录。',chips:[]}:workoutAdvice(di);
-  const diet=guard?{title:'维持估算',detail:'点「生成餐单」可按当天建议配餐。',chips:[]}:dietAdvice(wT[di]);
+  const diet=guard?{title:'按当天安排',detail:'训练和休息分别计算，不扣减脂热量。',chips:[]}:dietAdvice(wT[di]);
   const amounts=values||{};
   const total=amounts.carb*4+amounts.prot*4+amounts.fat*9;
   const carbPct=total?Math.round(amounts.carb*4/total*100):0;
@@ -2568,7 +2579,7 @@ function renderDetail(savePlan=false,reuseMeals=false){
   pantry.innerHTML=
     `<div class="pantry-row"><div class="pantry-picked">${chips}</div><button class="pantry-btn sec" onclick="openPantryPicker(${di})">选择食物</button><button class="pantry-btn" onclick="buildDayFromPantry(${di})" ${paused}>生成餐单</button></div>`+
     `<button class="add-own-food" type="button" onclick="openFoodHub({kind:'pantry',di:${di}})">食物库</button>`+
-    `<div class="pantry-help">${!canPlanWith(values)?'需要完整的配餐建议；你也可以手动添加和记录食物。':guard?'从食物库选择食物，按当天维持估算配餐。确认实吃后才会计入已吃。':`只能从食物库多选，系统会按早餐/午餐/加餐/晚餐逻辑排餐，${isDing?'叮叮模式只按热量配平。':`再按当前${TM[wT[di]].lbl}目标配平。`}`}</div>`;
+    `<div class="pantry-help">${!canPlanWith(values)?'需要完整的配餐建议；你也可以手动添加和记录食物。':guard?'从食物库选择食物，按上方当天建议配餐。确认实吃后才会计入已吃。':`只能从食物库多选，系统会按早餐/午餐/加餐/晚餐逻辑排餐，${isDing?'叮叮模式只按热量配平。':`再按当前${TM[wT[di]].lbl}目标配平。`}`}</div>`;
   ml.appendChild(pantry);
   meals[di].forEach((items,mi)=>{
     const mm=mOf(items);
