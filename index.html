@@ -1938,9 +1938,10 @@ function energyGoalText(ep){
 }
 
 function macroDefaults(ep){
-  const proteinFactor={cut:1.8,maintain:1.6,gain:1.8}[ep.goal]||1.8;
+  const proteinFactor=1.8;
   const prot=ep.w*proteinFactor;
-  const fat=Math.max(ep.w*.8,ep.dailyKcal*.20/9);
+  const isMaint=ep.goal==='maintain';
+  const fat=isMaint?Math.max(ep.w*.9,ep.dailyKcal*.25/9):Math.max(ep.w*.8,ep.dailyKcal*.20/9);
   const avgCarb=Math.max(0,(ep.dailyKcal-prot*4-fat*9)/4);
   return{prot,fat,avgCarb,proteinFactor};
 }
@@ -2283,7 +2284,16 @@ function allocateFixedWeekTargets(ep,factors){
     const maxKcal=Math.max(minKcal,ep.dailyKcal*1.35);
     const dayWeights=wT.map(type=>factors[type]??1);
     const alloc=allocateBoundedFlexKcal(Math.round(ep.dailyKcal*7),[0,1,2,3,4,5,6],dayWeights,minKcal,maxKcal);
-    dayTargets=DAYS.map((_,i)=>flexTargetFromKcal(alloc[i]??ep.dailyKcal,base));
+    dayTargets=DAYS.map((_,i)=>{
+      const row=flexTargetFromKcal(alloc[i]??ep.dailyKcal,base);
+      const type=wT[i];
+      if((type==='low'||type==='rest')&&row.kcal<=minKcal+2&&row.carb>40){
+        const shiftCarb=Math.round(row.carb*.25);
+        const addFat=Math.round(shiftCarb*4/9);
+        return{kcal:row.kcal,carb:Math.max(0,row.carb-shiftCarb),fat:row.fat+addFat,prot:row.prot};
+      }
+      return row;
+    });
     Object.keys(factors).forEach(type=>{
       const idx=wT.indexOf(type);
       if(idx>=0)rawTargets[type]=dayTargets[idx];
