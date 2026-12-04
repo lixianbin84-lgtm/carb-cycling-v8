@@ -561,6 +561,159 @@ body{background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
   .mb-label,.mb-delta{margin-inline:1px}
 }
 .det .btn-auto:disabled,.det .pantry-btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ── V8.2 UI & Mobile Layout Polish ── */
+:root{
+  --bg:#f3f5f7;--sur:#ffffff;--sur2:#f6f8fa;
+  --bd:rgba(15,23,42,.09);--bd2:rgba(15,23,42,.18);
+  --tx:#14181f;--tx2:#5b6472;--tx3:#8e97a4;
+  --acc:#108a5e;--hi:#108a5e;--hi-bg:#e8f7f1;--hi-bd:#92d9be;
+  --mi:#256fd1;--mi-bg:#eaf3fe;--mi-bd:#9ac4f5;
+  --lo:#d14f28;--lo-bg:#fef0eb;--lo-bd:#f2b29f;
+}
+body{background:var(--bg);color:var(--tx);}
+.hd{
+  background:rgba(243,245,247,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd);
+  margin:0 -10px 12px;padding:10px 12px;
+}
+.hd-t{font-size:17px;font-weight:750;letter-spacing:-.01em;}
+.ver{font-weight:700;letter-spacing:.02em;}
+.btn-g{
+  min-height:36px;padding:6px 12px;font-weight:600;
+  border-color:var(--bd);box-shadow:0 1px 3px rgba(15,23,42,.05);
+}
+.inside-tabs{
+  background:rgba(15,23,42,.05);padding:4px;border-radius:14px;gap:4px;margin-bottom:12px;
+}
+.inside-tabs button{
+  min-height:38px;border:0;border-radius:10px;background:transparent;
+  color:var(--tx2);font-size:13px;font-weight:650;box-shadow:none;
+}
+.inside-tabs button[aria-pressed="true"]{
+  background:var(--sur);color:var(--acc);
+  box-shadow:0 2px 6px rgba(15,23,42,.08);
+}
+.journey-box,.journey-fold,.srow,.det,.setup{
+  border:1px solid var(--bd);border-radius:16px;
+  box-shadow:0 2px 10px rgba(15,23,42,.04);
+}
+.journey-box{padding:14px;}
+.journey-box h1,.journey-box h2,.journey-fold h2{font-size:15px;font-weight:750;letter-spacing:-.01em;}
+.journey-main-value{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;}
+.journey-kpis{
+  background:var(--sur2);border-radius:12px;padding:8px 4px;margin:10px 0 8px;
+}
+.journey-kpis div{padding:4px 4px;text-align:center;}
+.journey-kpis div+div{border-left:1px solid var(--bd);padding-left:4px;}
+.journey-kpis dt{font-size:clamp(10.5px,3vw,12px);margin-bottom:2px;}
+.journey-kpis dd{font-size:clamp(15px,4.2vw,20px);}
+.journey-btn.primary{
+  background:var(--acc);border-color:var(--acc);border-radius:12px;
+  font-weight:700;box-shadow:0 4px 12px rgba(16,138,94,.18);
+}
+.srow{padding:12px;gap:8px 10px;margin-bottom:12px;}
+.srow > .journey-btn{
+  grid-column:1/-1;min-height:38px;border-radius:10px;
+  background:var(--sur2);color:var(--tx2);font-size:12px;border-color:var(--bd);
+}
+.flex-checkin{gap:8px;padding-top:10px;}
+.flex-choice{border-radius:11px;min-height:40px;}
+.week{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;margin-bottom:12px;
+}
+.dc{
+  padding:8px 2px 6px;border-radius:12px;min-height:74px;
+  border-width:1.5px;transition:transform .12s ease,box-shadow .12s ease;
+}
+.dc.sel{box-shadow:0 0 0 2px var(--acc),0 4px 10px rgba(16,138,94,.14);}
+.dc-day{font-size:10px;font-weight:600;margin-bottom:1px;}
+.dc-date{font-size:9px;color:var(--tx3);margin-top:0;}
+.dc-lbl{font-size:10.5px;font-weight:700;margin-top:2px;}
+.dc-mode{font-size:9px;color:var(--tx2);margin-top:1px;}
+.dc-k{font-size:9.5px;font-weight:700;color:var(--tx);margin-top:2px;font-variant-numeric:tabular-nums;}
+.dc-c{display:block;font-size:8.5px;color:var(--tx2);margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dc-s{top:-8px;font-size:8px;padding:1px 5px;background:var(--tx);}
+.day-sticky{
+  background:rgba(255,255,255,.96);border-radius:16px 16px 0 0;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.dh{padding:11px 12px 6px;}
+.dt{font-size:15px;font-weight:750;}
+.meal-actions{gap:6px;}
+.meal-actions .btn-auto{
+  min-height:36px;height:36px;padding:0 11px;border-radius:10px;font-size:12px;
+}
+.macro-sticky{padding:7px 10px;}
+.dbs{gap:5px;}
+.dbs .mb{
+  border-radius:10px;padding:5px 4px;font-weight:700;border-width:1px;
+  font-variant-numeric:tabular-nums;
+}
+.today-strip{padding:6px 12px 8px;font-size:11px;color:var(--tx2);}
+.coach-card{
+  margin:10px 10px 0;padding:12px;border-radius:14px;
+  background:linear-gradient(180deg,#f8fcfa 0%,#ffffff 100%);
+  box-shadow:none;border:1px solid var(--bd);
+}
+.daily-log-card{
+  margin:0;padding:12px;border-radius:14px;
+  background:var(--sur);box-shadow:none;border:0;
+}
+.activity-record{margin:10px 10px 0;padding:4px 12px;border-radius:14px;}
+.pantry{
+  padding:11px;border-radius:14px;border:1px solid var(--bd);
+  background:var(--sur2);margin-bottom:2px;
+}
+.meals{padding:10px;gap:10px;}
+.meal-block{
+  background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:10px;
+}
+.meal-ttl{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--bd);}
+.meal-ttl>span:first-child{font-size:13.5px;font-weight:750;color:var(--tx);}
+.meal-sub{
+  font-size:10.5px;color:var(--tx2);background:var(--sur2);
+  padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums;
+}
+.food-rows{gap:6px;}
+.food-row{background:var(--sur2);border:1px solid rgba(15,23,42,.05);}
+.app-tabs{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--bd);border-left:0;border-right:0;border-radius:18px 18px 0 0;
+  box-shadow:0 -4px 18px rgba(15,23,42,.06);
+  padding:6px max(10px,env(safe-area-inset-right)) calc(6px + var(--safe-bottom)) max(10px,env(safe-area-inset-left));
+}
+.app-tabs button{
+  min-height:46px;border:0;border-radius:12px;background:transparent;color:var(--tx2);font-size:13.5px;
+}
+.app-tabs button[aria-current="page"]{
+  background:var(--hi-bg);color:var(--acc);font-weight:750;
+}
+@media(max-width:430px){
+  .week{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+  .dc{min-height:70px;padding:6px 1px 5px;}
+  .dc-day{font-size:9.5px;}
+  .dc-date{font-size:8.5px;}
+  .dc-lbl{font-size:10px;}
+  .dc-mode{display:none;}
+  .dc-k{font-size:9px;}
+  .dc-c{font-size:8px;}
+  .macro-sticky{padding:6px 6px;}
+  .dbs{gap:3px;}
+  .dbs .mb{padding:4px 2px;font-size:clamp(9.5px,2.7vw,11.5px);}
+  .dbs .mb-cmp{font-size:clamp(8px,2.1vw,9.5px);}
+  .coach-card,.activity-record{margin-left:8px;margin-right:8px;}
+  .meals{padding:8px;gap:8px;}
+  .meal-block{padding:9px 8px;}
+}
+@media(max-width:360px){
+  .week{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+  .dc{min-height:66px;padding:6px 2px;}
+  .dc-mode{display:block;font-size:8.5px;}
+}
 </style>
 </head>
 <body>
@@ -761,7 +914,7 @@ const DB={
   '芦笋':       {c:3.9, f:0.2, p:2.2, k:24, cat:'veg', u:'g',raw:'生重'},
   '鸡蛋':       {c:1.1, f:10.0,p:13.0,k:144,cat:'prot',u:'只',raw:'可食部生重/每只50g',unitG:50},
   '蛋白':       {c:0.7, f:0.2, p:10.9,k:52, cat:'prot',u:'g',raw:'可食部生重/蛋清'},
-  '鸡腿(去皮)': {c:0,   f:4.0, p:20.0,k:181,cat:'prot',u:'g',raw:'生重'},
+  '鸡腿(去皮)': {c:0,   f:4.0, p:20.0,k:116,cat:'prot',u:'g',raw:'生重'},
   '牛肉':       {c:0,   f:8.0, p:20.0,k:152,cat:'prot',u:'g',raw:'生重/常见值'},
   '鸡翅':       {c:0,   f:11.8,p:17.4,k:194,cat:'fat', u:'g',raw:'生重'},
   '虾':         {c:1.0, f:0.7, p:18.6,k:87, cat:'prot',u:'g',raw:'生重'},
@@ -770,7 +923,7 @@ const DB={
   '生制巴沙鱼柳':{c:0, f:1.3, p:8.0, k:44, cat:'prot',u:'g',raw:'生重/标签值'},
   '阿拉斯加狭鳕鱼柳':{c:0, f:0, p:16.1,k:65, cat:'prot',u:'g',raw:'生重/标签值'},
   "Member's Mark智利大西洋鲑鱼块":{c:0.6,f:16.4,p:17.8,k:220,cat:'fat',u:'g',raw:'生重/标签值'},
-  '三文鱼':     {c:21.6,f:11.8,p:17.8,k:263,cat:'fat', u:'g',raw:'成品重/标签值'},
+  '三文鱼':     {c:0,   f:11.8,p:17.8,k:177,cat:'fat', u:'g',raw:'生重/常见值'},
   '坚果':       {c:19.9,f:55.4,p:16.9,k:621,cat:'fat', u:'g',raw:'成品重/标签值'},
   '安佳黄油':   {c:0.6, f:82.9,p:0.6, k:738,cat:'fat', u:'g',raw:'成品重/标签值（3088kJ/100g）'},
   '安佳芝士':   {c:4.4, f:27.9,p:20.0,k:346,cat:'fat', u:'g',raw:'成品重/标签值'},
@@ -1148,6 +1301,12 @@ function diffClass(actual,target){
 }
 
 function unitScale(d){return d&&d.unitG?d.unitG:1;}
+function foodStep(d){
+  if(!d)return 5;
+  if(d.unitG)return 1;
+  if(d.cat==='oil'||d.f>=40)return 1;
+  return 5;
+}
 function amountBase(it){
   const d=DB[it.n];return (+it.g||0)*unitScale(d);
 }
@@ -1155,7 +1314,8 @@ function macroPerAmount(d,key){
   return d&&d[key]?d[key]*unitScale(d)/100:0;
 }
 function roundFoodAmount(d,n){
-  return Math.max(0,d&&d.unitG?Math.round(n):round5(n));
+  const step=foodStep(d);
+  return Math.max(0,step===1?Math.round(n):Math.round(n/step)*step);
 }
 function amountForFood(food,baseG){
   const d=DB[food];return roundFoodAmount(d,baseG/unitScale(d));
@@ -1164,6 +1324,7 @@ function amountForFood(food,baseG){
 function autoMeals(type,targetOverride=null){
   const baseType=type==='train'?'high':type==='rest'?'low':type==='pending'?'mid':type;
   const t=targetOverride||tgt[type]||tgt[baseType];
+  if(!canPlanWith(t))return [[],[],[],[]];
   const tc=t.carb,tp=t.prot;
   const gramsC=(macro,food,ratio)=>amountForFood(food,macro*ratio/(DB[food].c/100));
   const gramsP=(macro,food,ratio)=>amountForFood(food,macro*ratio/(DB[food].p/100));
@@ -1201,23 +1362,23 @@ function autoMeals(type,targetOverride=null){
     return finish([
       [{n:'番薯',g:sweetG,lk:0},{n:'鸡蛋',g:eggG,lk:0}],
       [{n:'米饭',g:riceG,lk:0},{n:'鸡腿(去皮)',g:chickenG,lk:0},{n:'西蓝花',g:120,lk:0},{n:'包菜',g:80,lk:0}],
-      [{n:'青瓜',g:200,lk:0}],
-      [{n:'三文鱼',g:salmonG,lk:0},{n:'虾',g:shrimpG,lk:0},{n:'包菜',g:120,lk:0},{n:'口蘑',g:80,lk:0}],
+      [{n:'青瓜',g:150,lk:0}],
+      [{n:'三文鱼',g:salmonG,lk:0},{n:'虾',g:shrimpG,lk:0},{n:'包菜',g:100,lk:0},{n:'口蘑',g:80,lk:0}],
     ]);
   }
-  const sweetG=gramsC(tc,'番薯',.40);
-  const salmonG=gramsP(tp,'三文鱼',.33);
-  const eggG=gramsP(tp,'鸡蛋',.17);
-  const shrimpG=gramsP(tp,'虾',.18);
+  const sweetG=gramsC(tc,'番薯',.45);
+  const salmonG=gramsP(tp,'三文鱼',.35);
+  const eggG=gramsP(tp,'鸡蛋',.18);
+  const shrimpG=gramsP(tp,'虾',.25);
   return finish([
-    [{n:'鸡蛋',g:Math.round(eggG*.65),lk:0},{n:'西蓝花',g:120,lk:0}],
-    [{n:'三文鱼',g:salmonG,lk:0},{n:'芦笋',g:150,lk:0},{n:'口蘑',g:100,lk:0}],
-    [{n:'番薯',g:sweetG,lk:0},{n:'青瓜',g:200,lk:0}],
-    [{n:'鸡蛋',g:Math.round(eggG*.35),lk:0},{n:'虾',g:shrimpG,lk:0},{n:'包菜',g:150,lk:0}],
+    [{n:'鸡蛋',g:Math.max(1,Math.round(eggG*.65)),lk:0},{n:'西蓝花',g:100,lk:0}],
+    [{n:'三文鱼',g:salmonG,lk:0},{n:'芦笋',g:120,lk:0},{n:'口蘑',g:80,lk:0}],
+    [{n:'番薯',g:sweetG,lk:0},{n:'青瓜',g:120,lk:0}],
+    [{n:'鸡蛋',g:Math.max(1,Math.round(eggG*.35)),lk:0},{n:'虾',g:shrimpG,lk:0},{n:'包菜',g:100,lk:0}],
   ]);
 }
 function targetForDay(i){return dayTargets[i]||tgt[wT[i]]||tgt.mid||tgt.low;}
-function buildMeals(){return Array.from({length:7},(_,i)=>energyGuard(i)?[[],[],[],[]]:autoMeals(wT[i],targetForDay(i)));}
+function buildMeals(){return Array.from({length:7},(_,i)=>{const t=dayIntakeAdvice(i).values;return canPlanWith(t)?autoMeals(wT[i],t):[[],[],[],[]];});}
 
 function mOf(items){
   let r={c:0,f:0,p:0,k:0};
@@ -1717,6 +1878,10 @@ function userEnergyProfile(){
   return{w,goal,bmr,tdee:bmr*activity,dailyKcal:bmr*activity*goalFactor,activity,deficit,goalFactor};
 }
 
+function effectiveEnergyProfile(ep){
+  return {...ep,goal:'maintain',dailyKcal:ep.tdee};
+}
+
 // Keep the calculation unchanged. A computed value is not automatically
 // eligible to become a meal recommendation or to move an existing portion.
 function energyGuard(di,profile=null){
@@ -1728,17 +1893,17 @@ function energyGuard(di,profile=null){
   const target=targetField.validity.valid?targetField.valueAsNumber:NaN;
   if(ep.goal==='cut'&&ep.w<minWeight)return {
     key:'weight',title:'暂不生成减脂目标',
-    detail:'计算用体重处于成人低体重范围，餐单按日安排，不扣减脂热量。建议先做营养评估。'
+    detail:'计算用体重处于成人低体重范围，餐单按维持热量动态安排（不扣减脂热量）。建议先做营养评估。'
   };
   if(ep.goal==='cut'&&Number.isFinite(target)&&target<minWeight)return {
     key:'goal',title:'目标体重需要复核',
-    detail:'当前目标体重对应成人低体重范围，餐单按日安排，不扣减脂热量。'
+    detail:'当前目标体重对应成人低体重范围，餐单按维持热量动态安排（不扣减脂热量）。'
   };
   const below=ep.dailyKcal<ep.bmr;
   const dayKcal=Number.isInteger(di)?targetForDay(di)?.kcal:null;
-  if(below||(dayKcal!==null&&Number.isFinite(dayKcal)&&dayKcal<Math.round(ep.bmr)))return {
+  if(below||(dayKcal!==null&&Number.isFinite(dayKcal)&&dayKcal<Math.floor(ep.bmr)))return {
     key:'energy',title:'热量目标待复核',
-    detail:`${below?'公式日均目标':'这一天的目标'}低于估算基础代谢，改为按日安排，不套用这个低热量值。`
+    detail:`${below?'公式日均目标':'这一天的目标'}低于估算基础代谢，已按维持热量动态安排，不套用过低热量值。`
   };
   return null;
 }
@@ -1746,7 +1911,7 @@ function energyGuard(di,profile=null){
 function showEnergyGuard(id,guard,settings=false){
   const el=byId(id);
   el.hidden=!guard;
-  el.textContent=guard?(settings?'按日配餐，不扣减脂热量':guard.detail):'';
+  el.textContent=guard?(settings?'按维持热量动态配餐（未扣减脂热量）':guard.detail):'';
 }
 
 function updateEnergyGuardSettings(ep){
@@ -1754,7 +1919,7 @@ function updateEnergyGuardSettings(ep){
   const affected=general?[]:DAYS.flatMap((name,i)=>energyGuard(i,ep)?[name]:[]);
   showEnergyGuard('profileEnergyGuard',general||(affected.length?{
     title:'部分日期不扣减脂热量',
-    detail:`${affected.join('、')}按日安排，不套用原低热量值。其他日期和实际记录不受影响。`
+    detail:`${affected.join('、')}按维持热量动态安排，不套用原低热量值。其他日期和实际记录不受影响。`
   }:null));
   if(general||affected.length){
     const kcal=DAYS.map((_,i)=>dayIntakeAdvice(i,ep).values?.kcal).filter(Number.isFinite);
@@ -1762,7 +1927,7 @@ function updateEnergyGuardSettings(ep){
     byId('s-lk').textContent=kcal.length?Math.min(...kcal):'—';
     document.querySelector('#s-hk+.l').textContent='较高日 kcal';
     document.querySelector('#s-lk+.l').textContent='较低日 kcal';
-    byId('scienceNote').textContent='不适用减脂缺口的日期仍按日型配餐，不扣减脂热量。原目标和已吃记录不变。';
+    byId('scienceNote').textContent='已触发安全保护：按维持热量动态分配高低碳日（未扣减脂热量），单日不低于基础代谢；原目标和已吃记录不变。';
   }
 }
 
@@ -1780,23 +1945,28 @@ function macroDefaults(ep){
   return{prot,fat,avgCarb,proteinFactor};
 }
 
-// Fix the energy budget before splitting macros. The high day uses the
-// remaining carbs at the existing fat floor; lower-carb days trade some
-// carbs for the same energy from fat. Protein and weekly energy stay stable.
+// Maintenance fallback reference when direct calorie cut is guarded.
+// Keeps weekly energy at TDEE (no fat-loss deficit) while still cycling
+// carbs/calories safely above BMR across day types.
 function maintenanceMealReference(ep=userEnergyProfile(),di=null){
-  const base=macroDefaults({...ep,goal:'maintain',dailyKcal:ep.tdee});
-  const fits=base.prot*4+base.fat*9<=ep.tdee;
-  const weights=isFlexPlan()?{train:1,rest:.9,pending:.95}:
-    currentFormulaMode()==='ding'?{train:1,rest:.85}:{high:1,mid:.9,low:.8};
-  const weight=Number.isInteger(di)?(weights[wT[di]]??1):1;
-  const carb=base.avgCarb*weight;
-  const fat=base.fat+Math.max(0,(base.avgCarb-carb)*4/9);
-  return{
-    kcal:Math.round(ep.tdee),
-    carb:fits?Math.round(carb):null,
-    fat:fits?Math.round(fat):null,
-    prot:fits?Math.round(base.prot):null,
-  };
+  const maint=effectiveEnergyProfile(ep);
+  const base=macroDefaults(maint);
+  const fixed=base.prot*4+base.fat*9;
+  const fits=fixed<=maint.tdee;
+  if(!fits){
+    return{kcal:Math.round(maint.tdee),carb:null,fat:null,prot:null};
+  }
+  if(Number.isInteger(di)&&validFlexTarget(dayTargets[di])){
+    return dayTargets[di];
+  }
+  const weights=isFlexPlan()?{train:1.08,rest:.92,pending:1}:
+    currentFormulaMode()==='ding'?{train:1.10,rest:.90}:{high:1.12,mid:1,low:.88};
+  const dayWeights=DAYS.map((_,i)=>weights[wT[i]]??1);
+  const minKcal=Math.min(maint.tdee,Math.max(fixed,Math.ceil(maint.bmr)));
+  const maxKcal=Math.max(minKcal,maint.tdee*1.12);
+  const alloc=allocateBoundedFlexKcal(Math.round(maint.tdee*7),[0,1,2,3,4,5,6],dayWeights,minKcal,maxKcal);
+  const idx=Number.isInteger(di)?di:0;
+  return flexTargetFromKcal(alloc[idx]??maint.tdee,base);
 }
 
 // Display and explicitly requested allocation use the same daily estimate.
@@ -1804,7 +1974,7 @@ function maintenanceMealReference(ep=userEnergyProfile(),di=null){
 function dayIntakeAdvice(di,ep=null){
   if(!validBodyInputs())return {guard:null,values:null,basis:''};
   const profile=ep||userEnergyProfile(),guard=energyGuard(di,profile);
-  const basis=guard?'日型估算（未扣减脂热量）':({cut:'减脂方案',maintain:'旧目标方案',gain:'增肌方案'}[profile.goal]||'当前方案');
+  const basis=guard?'维持热量动态估算（未扣减脂热量）':({cut:'减脂方案',maintain:'旧目标方案',gain:'增肌方案'}[profile.goal]||'当前方案');
   return {guard,basis,values:guard?maintenanceMealReference(profile,di):targetForDay(di)};
 }
 
@@ -1958,20 +2128,28 @@ function allocateBoundedFlexKcal(total,indices,weights,minKcal,maxKcal){
 
 function calculateFlexTargets(state,ep,today,reopened=-1){
   const base=macroDefaults(ep);
-  const neutral=flexTargetFromKcal(ep.dailyKcal,base);
+  const weights=state.status.map(x=>x==='train'?1.10:x==='rest'?0.90:1);
+  const fixedKcal=base.prot*4+base.fat*9;
+  const bmrFloor=ep.dailyKcal>=ep.bmr?Math.ceil(ep.bmr):ep.bmr*.95;
+  const minKcal=Math.min(ep.dailyKcal,Math.max(fixedKcal,ep.dailyKcal*.88,bmrFloor));
+  const maxKcal=Math.max(minKcal,ep.dailyKcal*1.12);
   for(let i=0;i<7;i++){
     state.locked[i]=i<today&&i!==reopened;
     if(state.locked[i]&&!validFlexTarget(state.targets[i])){
-      state.targets[i]=neutral;
+      const k=Math.min(maxKcal,Math.max(minKcal,ep.dailyKcal*(weights[i]||1)));
+      state.targets[i]=flexTargetFromKcal(k,base);
     }
   }
   const lockedKcal=state.locked.reduce((sum,locked,i)=>sum+(locked?Math.round(+state.targets[i].kcal):0),0);
   const openDays=state.locked.flatMap((locked,i)=>locked?[]:[i]);
-  const weights=state.status.map(x=>x==='train'?1.10:x==='rest'?0.90:1);
-  const fixedKcal=base.prot*4+base.fat*9;
-  const minKcal=Math.max(fixedKcal,ep.dailyKcal*.88,ep.bmr*.95);
-  const maxKcal=Math.max(minKcal,ep.dailyKcal*1.12);
-  const allocated=allocateBoundedFlexKcal(Math.round(ep.dailyKcal*7)-lockedKcal,openDays,weights,minKcal,maxKcal);
+  let allocated;
+  if(openDays.length===1&&state.status.slice(0,today).every(x=>!x)&&state.status[openDays[0]]){
+    const idx=openDays[0];
+    const desired=Math.round(Math.min(maxKcal,Math.max(minKcal,ep.dailyKcal*(weights[idx]||1))));
+    allocated={[idx]:desired};
+  }else{
+    allocated=allocateBoundedFlexKcal(Math.round(ep.dailyKcal*7)-lockedKcal,openDays,weights,minKcal,maxKcal);
+  }
   state.targets=state.targets.map((target,i)=>state.locked[i]?target:flexTargetFromKcal(allocated[i]??ep.dailyKcal,base));
   if(reopened>=0&&reopened<today)state.locked[reopened]=true;
 }
@@ -1982,24 +2160,19 @@ function updateFlexTargets(persist=true){
   flexCalendarDate=dateForDay(today);
   wT=flexState.status.map(x=>x==='train'?'train':x==='rest'?'rest':'pending');
   dMode=flexState.status.map(x=>x==='train'?'训练':x==='rest'?'休息':'待确认');
-  if(energyGuard(undefined,ep)){
-    dayTargets=Array(7).fill(null);
-    showEnergyStats(ep,'—','—');
-    updateEnergyGuardSettings(ep);
-    renderFlexCheckin(ep);renderFlexHistory(loaded.store.history);
-    return;
-  }
-  calculateFlexTargets(flexState,ep,today);
+  const guarded=!!energyGuard(undefined,ep);
+  const epCalc=guarded?effectiveEnergyProfile(ep):ep;
+  calculateFlexTargets(flexState,epCalc,today);
   dayTargets=flexState.targets;
-  if(persist)saveFlexProfileState(loaded.store);
+  if(persist&&!guarded)saveFlexProfileState(loaded.store);
   const byKcal=dayTargets.slice().sort((a,b)=>a.kcal-b.kcal);
   const rest=byKcal[0],train=byKcal[byKcal.length-1];
-  const mid=dayTargets.reduce((best,x)=>Math.abs(x.kcal-ep.dailyKcal)<Math.abs(best.kcal-ep.dailyKcal)?x:best,dayTargets[0]);
+  const mid=dayTargets.reduce((best,x)=>Math.abs(x.kcal-epCalc.dailyKcal)<Math.abs(best.kcal-epCalc.dailyKcal)?x:best,dayTargets[0]);
   tgt={train,rest,pending:mid,high:train,mid,low:rest};
   showEnergyStats(ep,train.kcal,rest.kcal);
   document.querySelector('#s-hk+.l').textContent='较高日 kcal';
   document.querySelector('#s-lk+.l').textContent='较低日 kcal';
-  const gap=dayTargets.reduce((sum,x)=>sum+Math.round(+x.kcal),0)-Math.round(ep.dailyKcal*7);
+  const gap=dayTargets.reduce((sum,x)=>sum+Math.round(+x.kcal),0)-Math.round(epCalc.dailyKcal*7);
   document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}；公式日均 ${Math.round(ep.dailyKcal)} kcal。运动记录只在同一周内调配目标，不另加运动消耗。${gap?`受每日上下限影响，实际分配比公式周目标${gap>0?'多':'少'} ${Math.abs(gap)} kcal。`:''}`;
   updateEnergyGuardSettings(ep);
   renderFlexCheckin(ep);
@@ -2093,38 +2266,50 @@ function recordFlexDay(di,status){
   return true;
 }
 
+function allocateFixedWeekTargets(ep,factors){
+  const base=macroDefaults(ep);
+  const fixedKcal=base.prot*4+base.fat*9;
+  const factorWeight=wT.reduce((sum,type)=>sum+(factors[type]??1),0)||7;
+  const rawTargets={};
+  Object.keys(factors).forEach(type=>{
+    const carb=base.avgCarb*7*factors[type]/factorWeight;
+    const kcal=fixedKcal+carb*4;
+    rawTargets[type]={kcal:Math.round(kcal),carb:Math.round(carb),fat:Math.round(base.fat),prot:Math.round(base.prot)};
+  });
+  const bmrFloor=ep.dailyKcal>=ep.bmr?Math.ceil(ep.bmr):0;
+  const needsFloor=bmrFloor>0&&wT.some(type=>(rawTargets[type]?.kcal??ep.dailyKcal)<bmrFloor);
+  if(needsFloor){
+    const minKcal=Math.min(ep.dailyKcal,Math.max(fixedKcal,bmrFloor));
+    const maxKcal=Math.max(minKcal,ep.dailyKcal*1.35);
+    const dayWeights=wT.map(type=>factors[type]??1);
+    const alloc=allocateBoundedFlexKcal(Math.round(ep.dailyKcal*7),[0,1,2,3,4,5,6],dayWeights,minKcal,maxKcal);
+    dayTargets=DAYS.map((_,i)=>flexTargetFromKcal(alloc[i]??ep.dailyKcal,base));
+    Object.keys(factors).forEach(type=>{
+      const idx=wT.indexOf(type);
+      if(idx>=0)rawTargets[type]=dayTargets[idx];
+    });
+  }else{
+    dayTargets=Array(7).fill(null);
+  }
+  return{base,targets:rawTargets};
+}
+
 function updateExcelTargets(){
   const ep=userEnergyProfile();
-  const base=macroDefaults(ep);
-  const counts={
-    high:Math.max(1,wT.filter(x=>x==='high').length),
-    mid: Math.max(1,wT.filter(x=>x==='mid').length),
-    low: Math.max(1,wT.filter(x=>x==='low').length),
-  };
-  const factors={high:1.2,mid:1,low:.8};
-  const factorWeight=counts.high*factors.high+counts.mid*factors.mid+counts.low*factors.low;
-  function mk(type){
-    const carb=base.avgCarb*7*factors[type]/factorWeight;
-    const kcal=base.prot*4+base.fat*9+carb*4;
-    return{kcal:Math.round(kcal),carb:Math.round(carb),fat:Math.round(base.fat),prot:Math.round(base.prot)};
-  }
-  tgt={high:mk('high'),mid:mk('mid'),low:mk('low')};
+  const guarded=!!energyGuard(undefined,ep);
+  const epCalc=guarded?effectiveEnergyProfile(ep):ep;
+  const {base,targets}=allocateFixedWeekTargets(epCalc,{high:1.2,mid:1,low:.8});
+  tgt={high:targets.high,mid:targets.mid,low:targets.low};
   showEnergyStats(ep,tgt.high.kcal,tgt.low.kcal);
-  document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}，蛋白质 ${base.proteinFactor.toFixed(1)}g/kg，脂肪至少 0.8g/kg且不低于热量20%，碳水由剩余热量计算；高/中/低日按 1.2 / 1.0 / 0.8 归一分配。`;
+  document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}，蛋白质 ${base.proteinFactor.toFixed(1)}g/kg，脂肪至少 0.8g/kg且不低于热量20%，碳水由剩余热量计算；高/中/低日按 1.2 / 1.0 / 0.8 按实际天数归一分配。`;
 }
 
 function updateDingTargets(){
   const ep=userEnergyProfile();
-  const base=macroDefaults(ep);
-  const counts={train:Math.max(1,wT.filter(x=>x==='train').length),rest:Math.max(1,wT.filter(x=>x==='rest').length)};
-  const factors={train:1.15,rest:.85};
-  const factorWeight=counts.train*factors.train+counts.rest*factors.rest;
-  function mk(type){
-    const carb=base.avgCarb*7*factors[type]/factorWeight;
-    const kcal=base.prot*4+base.fat*9+carb*4;
-    return{kcal:Math.round(kcal),carb:Math.round(carb),fat:Math.round(base.fat),prot:Math.round(base.prot)};
-  }
-  const train=mk('train'),rest=mk('rest');
+  const guarded=!!energyGuard(undefined,ep);
+  const epCalc=guarded?effectiveEnergyProfile(ep):ep;
+  const {base,targets}=allocateFixedWeekTargets(epCalc,{train:1.15,rest:.85});
+  const train=targets.train,rest=targets.rest;
   tgt={train,rest,high:train,mid:rest,low:rest};
   showEnergyStats(ep,train.kcal,rest.kcal);
   document.getElementById('scienceNote').textContent=`当前目标：${energyGoalText(ep)}，蛋白质 ${base.proteinFactor.toFixed(1)}g/kg，脂肪至少 0.8g/kg且不低于热量20%；运动日提高碳水，休息日降低碳水，一周总量保持不变。`;
@@ -2195,10 +2380,12 @@ function renderWeek(){
     const date=flex?`<span class="dc-date">${shortFlexDate(dateForDay(i))}</span>`:'';
     const advice=dayIntakeAdvice(i,ep);
     const kcal=advice.values?.kcal;
+    const carb=advice.values?.carb;
     const kcalText=Number.isFinite(kcal)?kcal+'k':'—';
-    const kcalLabel=Number.isFinite(kcal)?`当日建议 ${kcal} kcal，按${advice.basis}`:'未有当日建议';
+    const carbText=Number.isFinite(carb)?`<span class="dc-c">碳${carb}g</span>`:'';
+    const kcalLabel=Number.isFinite(kcal)?`当日建议 ${kcal} kcal${Number.isFinite(carb)?`，碳水 ${carb}g`:''}，按${advice.basis}`:'未有当日建议';
     d.innerHTML=(i===today?'<span class="dc-s">今天</span>':!flex&&i===start?'<span class="dc-s">开始</span>':'')+
-      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k" title="${kcalLabel}" aria-label="${kcalLabel}">${kcalText}</span>`;
+      `<span class="dc-day">${DAYS[i]}</span>${date}<span class="dc-lbl ${tm.cls}">${tm.lbl}</span><span class="dc-mode">${dMode[i]}</span><span class="dc-k" title="${kcalLabel}" aria-label="${kcalLabel}">${kcalText}</span>${carbText}`;
     d.onclick=()=>selectDay(i);
     if(!flex)d.oncontextmenu=e=>{e.preventDefault();cycleType(i);};
     el.appendChild(d);
@@ -3280,18 +3467,23 @@ function pruneZeroFoods(di){
 function distributionGapScore(di,target){
   const m=rawDayM(di);
   const sq=(v,scale,w=1)=>Math.pow(v/scale,2)*w;
-  // Use the original macro weights in both arrangements; energy is a
-  // secondary check so a perfect kcal total cannot mask large macro gaps.
-  return sq(m.c-target.carb,5,3.4)+
-    sq(m.f-target.fat,3,3.0)+
-    sq(m.p-target.prot,5,2.0)+
-    sq(m.k-target.kcal,35,.8);
+  // Equal high priority on carbs, fat, and protein; energy is secondary check.
+  return sq(m.c-target.carb,4,4.0)+
+    sq(m.f-target.fat,2.5,4.0)+
+    sq(m.p-target.prot,4,4.0)+
+    sq(m.k-target.kcal,35,.6);
 }
 
 function macrosAreBalanced(m,target){
   return Math.abs(m.c-target.carb)<=5&&
     Math.abs(m.f-target.fat)<=3&&
-    Math.abs(m.p-target.prot)<=8;
+    Math.abs(m.p-target.prot)<=5;
+}
+function macrosAreTight(m,target){
+  return Math.abs(m.c-target.carb)<=1.5&&
+    Math.abs(m.f-target.fat)<=1&&
+    Math.abs(m.p-target.prot)<=1.5&&
+    Math.abs(m.k-target.kcal)<=20;
 }
 function distributionIsBalanced(di,target){
   const m=rawDayM(di);
@@ -3354,24 +3546,33 @@ function clampDistributionRow(u,target){
 
 function distributionCandidates(u,target){
   const b=distributionBounds(u,target);
-  const step=u.d.unitG?1:5;
+  const step=foodStep(u.d);
   const values=[];
   if(!b.keep)values.push(0);
   const first=Math.ceil(b.positiveMin/step)*step;
   for(let value=first;value<=b.max;value+=step)values.push(value);
   values.push(roundFoodAmount(u.d,Math.min(b.max,Math.max(b.positiveMin,+u.it.g||0))));
-  return[...new Set(values.filter(value=>Number.isFinite(value)&&value>=0&&value<=b.max))];
+  return[...new Set(values.filter(value=>Number.isFinite(value)&&value>=0&&value<=b.max))].sort((a,b)=>a-b);
 }
 
 function tuneDistribution(di,items,target){
   const pool=items.filter(u=>!u.it.lk&&u.d.cat!=='veg'&&u.d.k>0);
-  if(!pool.length||distributionIsBalanced(di,target))return;
+  if(!pool.length||macrosAreTight(rawDayM(di),target))return;
   const candidates=pool.map(u=>distributionCandidates(u,target));
-  const score=()=>distributionGapScore(di,target)+distributeScore(di,target)*.2;
+  const bounds=pool.map(u=>distributionBounds(u,target));
+  const steps=pool.map(u=>foodStep(u.d));
+  const score=()=>distributionGapScore(di,target)+distributeScore(di,target)*.12;
   const read=()=>pool.map(u=>+u.it.g||0);
   const write=values=>pool.forEach((u,i)=>{u.it.g=values[i];});
+  const clampPairVal=(idx,val)=>{
+    const b=bounds[idx],s=steps[idx];
+    const v=s===1?Math.round(val):Math.round(val/s)*s;
+    if(v<=0)return b.keep?b.positiveMin:0;
+    return Math.min(b.max,Math.max(b.positiveMin,v));
+  };
+  const pairDeltas=[[1,-1],[-1,1],[2,-1],[-2,1],[1,-2],[-1,2],[3,-2],[-3,2],[2,-3],[-2,3],[4,-2],[-4,2],[2,-4],[-2,4],[1,1],[-1,-1]];
   const optimize=()=>{
-    for(let pass=0;pass<12;pass++){
+    for(let pass=0;pass<14;pass++){
       let changed=false;
       const order=pass%2?pool.map((_,i)=>pool.length-1-i):pool.map((_,i)=>i);
       order.forEach(i=>{
@@ -3385,7 +3586,25 @@ function tuneDistribution(di,items,target){
         u.it.g=bestValue;
         if(bestValue!==old)changed=true;
       });
-      if(!changed||distributionIsBalanced(di,target))break;
+      if(pool.length>=2&&!macrosAreTight(rawDayM(di),target)){
+        for(let i=0;i<pool.length;i++){
+          for(let j=i+1;j<pool.length;j++){
+            const ui=pool[i],uj=pool[j],oldI=+ui.it.g||0,oldJ=+uj.it.g||0;
+            let bestI=oldI,bestJ=oldJ,bestScore=score();
+            for(const [diStep,djStep] of pairDeltas){
+              const ni=clampPairVal(i,oldI+diStep*steps[i]);
+              const nj=clampPairVal(j,oldJ+djStep*steps[j]);
+              if(ni===oldI&&nj===oldJ)continue;
+              ui.it.g=ni;uj.it.g=nj;
+              const nextScore=score();
+              if(nextScore+0.0001<bestScore){bestScore=nextScore;bestI=ni;bestJ=nj;}
+            }
+            ui.it.g=bestI;uj.it.g=bestJ;
+            if(bestI!==oldI||bestJ!==oldJ)changed=true;
+          }
+        }
+      }
+      if(!changed||macrosAreTight(rawDayM(di),target))break;
     }
   };
 
@@ -3406,7 +3625,7 @@ function tuneDistribution(di,items,target){
     optimize();
     const nextScore=score();
     if(nextScore+0.0001<bestScore){bestScore=nextScore;bestValues=read();}
-    if(distributionIsBalanced(di,target)){bestValues=read();break;}
+    if(macrosAreTight(rawDayM(di),target)){bestValues=read();break;}
   }
   write(bestValues);
 }
@@ -3454,7 +3673,7 @@ function autoDistributeDay(di){
   const original=unlocked.map(u=>({g:u.it.g,manual:u.it.manual}));
   const beforeScore=distributionGapScore(di,dayTarget);
 
-  if(distributionIsBalanced(di,dayTarget)){
+  if(macrosAreTight(rawDayM(di),dayTarget)){
     renderDetail(true,false,true);
     return;
   }
@@ -3473,6 +3692,21 @@ function autoDistributeDay(di){
     u.it.lk=0;
   });
 
+  const fixedDay={c:0,f:0,p:0};
+  plan.forEach(items=>items.forEach(it=>{
+    const d=DB[it.n];
+    if(!d)return;
+    if(it.lk||d.cat==='veg'){
+      const m=itemMacro(it);
+      fixedDay.c+=m.c;fixedDay.f+=m.f;fixedDay.p+=m.p;
+    }
+  }));
+  const remDay={
+    c:Math.max(0,dayTarget.carb-fixedDay.c),
+    p:Math.max(0,dayTarget.prot-fixedDay.p),
+    f:Math.max(0,dayTarget.fat-fixedDay.f),
+  };
+
   const groups=[
     {cats:['carb'],key:'c',target:'carb'},
     {cats:['prot'],key:'p',target:'prot'},
@@ -3481,15 +3715,16 @@ function autoDistributeDay(di){
 
   plan.forEach((items,mi)=>{
     const mealTargets={
-      c:dayTarget.carb*mealRatio[mi],
-      p:dayTarget.prot*mealRatio[mi],
-      f:dayTarget.fat*mealRatio[mi],
+      c:remDay.c*mealRatio[mi],
+      p:remDay.p*mealRatio[mi],
+      f:remDay.f*mealRatio[mi],
     };
     groups.forEach(gp=>{
       const pool=items.filter(it=>!it.lk&&DB[it.n]&&gp.cats.includes(DB[it.n].cat)&&DB[it.n][gp.key]>0);
       if(!pool.length)return;
       const fixed=items.reduce((s,it)=>{
-        if(pool.includes(it))return s;
+        const d=DB[it.n];
+        if(pool.includes(it)||it.lk||d?.cat==='veg')return s;
         return s+itemMacro(it)[gp.key];
       },0);
       const goal=Math.max(0,mealTargets[gp.key]-fixed);
@@ -3505,7 +3740,7 @@ function autoDistributeDay(di){
     });
   });
 
-  for(let pass=0;pass<5;pass++){
+  for(let pass=0;pass<6;pass++){
     const dm=rawDayM(di);
     [
       {key:'c',target:dayTarget.carb,cats:['carb']},
@@ -3513,7 +3748,7 @@ function autoDistributeDay(di){
       {key:'f',target:dayTarget.fat,cats:['fat','oil']},
     ].forEach(rule=>{
       const gap=rule.target-dm[rule.key];
-      if(Math.abs(gap)<=4)return;
+      if(Math.abs(gap)<=2)return;
       const pool=macroAdjustPool(di,unlocked,rule.key);
       if(!pool.length)return;
       const power=pool.reduce((s,u)=>s+macroPerAmount(u.d,rule.key)*(gap>0?1:Math.max(1,u.it.g)),0)||1;
@@ -3561,12 +3796,13 @@ function makeFoodRow(di,mi,fi,it){
   gin.setAttribute('aria-label',it.n+' 份量（'+(d.u||'g')+'）');
   gin.onclick=e=>e.stopPropagation();
   gin.onchange=()=>onGramChange(di,mi,fi,parseInt(gin.value)||0);
-  const minus=document.createElement('button');minus.className='step step-minus';minus.type='button';minus.textContent='−';minus.title='减少 5';
+  const stepSize=foodStep(d);
+  const minus=document.createElement('button');minus.className='step step-minus';minus.type='button';minus.textContent='−';minus.title=`减少 ${stepSize}`;
   minus.setAttribute('aria-label','减少 '+it.n+' 份量');
-  minus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,-5);};
-  const plus=document.createElement('button');plus.className='step step-plus';plus.type='button';plus.textContent='+';plus.title='增加 5';
+  minus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,-stepSize);};
+  const plus=document.createElement('button');plus.className='step step-plus';plus.type='button';plus.textContent='+';plus.title=`增加 ${stepSize}`;
   plus.setAttribute('aria-label','增加 '+it.n+' 份量');
-  plus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,5);};
+  plus.onclick=e=>{e.stopPropagation();stepGram(di,mi,fi,stepSize);};
   if(it.lk){minus.disabled=true;plus.disabled=true;gin.title='解锁后可修改克重';}
   const unit=document.createElement('span');unit.className='gunit';unit.textContent=d.u||'g';
   const adj=document.createElement('span');adj.className='adj';
@@ -3609,8 +3845,9 @@ function openFoodRowActions(item,food,row,lock,remove){
 function stepGram(di,mi,fi,delta){
   const cur=+meals[di][mi][fi].g||0;
   const d=DB[meals[di][mi][fi].n];
-  const step=d&&d.unitG?(delta>0?1:-1):delta;
-  onGramChange(di,mi,fi,Math.max(0,cur+step));
+  const step=foodStep(d);
+  const signed=delta>0?step:-step;
+  onGramChange(di,mi,fi,Math.max(0,cur+signed));
 }
 
 function suggestAdjust(di,it){
@@ -3679,11 +3916,11 @@ function onGramChange(di,mi,fi,newG){
   if(changed.lk)return;
   const fd=DB[changed.n];
   const old=+changed.g||0;
-  changed.g=Math.max(0,roundFoodAmount(fd,newG));
+  changed.g=Math.max(0,Math.round(+newG||0));
   changed.manual=1;
   const delta=changed.g-old;
   const target=dayIntakeAdvice(di).values;
-  if(!canPlanWith(target)||Math.abs(delta)<1||distributionIsBalanced(di,target)){renderDetail(true,true);return;}
+  if(!canPlanWith(target)||Math.abs(delta)<1||macrosAreTight(rawDayM(di),target)){renderDetail(true,true);return;}
 
   const adjustables=[];
   meals[di].forEach((mitems,mj)=>mitems.forEach((it,fj)=>{
@@ -4237,8 +4474,10 @@ function renderFoodLibraryRows(){
   const action=(name,key,label,style='')=>`<button class="mini-btn ${style}" type="button" data-food-action="${key}" data-food-name="${escapeHtml(name)}" aria-label="${label}${escapeHtml(name)}">${label}</button>`;
   function row(name,archived=false){
     const d=DB[name];
+    const scale=d.unitG?d.unitG/100:1;
+    const dispK=Math.round(d.k*scale),dispC=+(d.c*scale).toFixed(1),dispF=+(d.f*scale).toFixed(1),dispP=+(d.p*scale).toFixed(1);
     const buttons=archived?action(name,'restore','恢复'):(d.custom?action(name,'edit','编辑'):'')+action(name,'remove','删除','danger food-delete-btn');
-    return `<div class="custom-food-row"><div class="custom-food-main"><div class="custom-food-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div><div class="custom-food-meta">每${d.unitG?'1':'100'}${escapeHtml(d.u||'g')} · ${Math.round(d.k)} kcal · 碳${d.c} 脂${d.f} 蛋${d.p}</div></div><div class="custom-food-btns">${buttons}</div></div>`;
+    return `<div class="custom-food-row"><div class="custom-food-main"><div class="custom-food-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div><div class="custom-food-meta">每${d.unitG?'1':'100'}${escapeHtml(d.u||'g')} · ${dispK} kcal · 碳${dispC} 脂${dispF} 蛋${dispP}</div></div><div class="custom-food-btns">${buttons}</div></div>`;
   }
   const group=(label,names)=>names.length?`<div class="food-library-label">${label}（${names.length}）</div><div class="custom-food-list">${names.map(name=>row(name)).join('')}</div>`:'';
   box.innerHTML=group('我的食物',own)+group('系统食物',system)+
@@ -4332,7 +4571,7 @@ function closeModal(internal=false){
 function confirmAdd(){
   const name=document.getElementById('m-food').value;const g=+document.getElementById('m-gram').value||0;
   if(!isAvailableFood(name)||g<=0){alert('请选择食物并填写克重');return;}
-  meals[_mc.di][_mc.mi].push({n:name,g,lk:0});closeModal();renderDetail(true);
+  meals[_mc.di][_mc.mi].push({n:name,g,lk:0,keep:1,keepSoft:1});closeModal();renderDetail(true);
 }
 document.getElementById('ov').onclick=e=>{if(e.target===document.getElementById('ov'))closeModal();};
 
